@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel & Stay Bookings - Bharat Tourism</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    :root {
+      --primary: #ff9933;
+      --secondary: #138808;
+      --accent: #00ffff;
+      --glass: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-hover: rgba(255, 255, 255, 0.12);
+    }
+
+    body.light-theme {
+      --glass: rgba(15, 23, 42, 0.04);
+      --glass-border: rgba(15, 23, 42, 0.08);
+      --glass-hover: rgba(15, 23, 42, 0.12);
+    }
+
+    .booking-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px 40px;
+    }
+
+    .booking-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 35px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 40px;
+    }
+
+    body.light-theme .booking-card {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Tab styles */
+    .tabs-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid var(--border-glass);
+      padding-bottom: 15px;
+      margin-bottom: 30px;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-glass);
+      color: var(--text-primary);
+      padding: 12px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      transition: var(--transition-smooth);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    body.light-theme .tab-btn {
+      background: rgba(15, 23, 42, 0.02);
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-blue);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #00ffff, #0284c7);
+      color: #0f172a;
+      border: none;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+    }
+
+    .booking-pane {
+      display: none;
+    }
+
+    .booking-pane.active {
+      display: block;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input,
+    .form-group select {
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid var(--border-glass);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text-primary);
+      outline: none;
+      font-family: var(--font-primary);
+      font-size: 0.95rem;
+      transition: var(--transition-smooth);
+    }
+
+    body.light-theme .form-group input,
+    body.light-theme .form-group select {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      color: #0f172a;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.1);
+    }
+
+    /* Deal Cards Grid */
+    .deals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 25px;
+      margin-top: 40px;
+    }
+
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .deal-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 25px;
+      transition: var(--transition-smooth);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      animation: cardEntrance 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    body.light-theme .deal-card {
+      background: rgba(15, 23, 42, 0.02);
+    }
+
+    .deal-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-blue);
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-glow), 0 15px 35px rgba(0,0,0,0.6);
+    }
+
+    .deal-badge {
+      background: var(--primary-gradient);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 8px;
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      text-transform: uppercase;
+    }
+
+    .deal-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      max-width: 75%;
+    }
+
+    .deal-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 15px;
+    }
+
+    .deal-price {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      margin-bottom: 20px;
+      margin-top: auto;
+    }
+
+    .btn-book {
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+      padding: 12px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: var(--transition-smooth);
+      text-align: center;
+      width: 100%;
+    }
+
+    .btn-book:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 15px rgba(255, 123, 0, 0.4);
+    }
+
+    /* Modal Styling */
+    .success-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 13, 26, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: #0f172a;
+      border: 1px solid var(--accent-blue);
+      box-shadow: var(--shadow-glow);
+      border-radius: 24px;
+      max-width: 500px;
+      width: 100%;
+      padding: 40px;
+      text-align: center;
+      position: relative;
+    }
+
+    body.light-theme .modal-content {
+      background: white;
+      border: 1px solid rgba(0, 240, 255, 0.5);
+    }
+
+    /* Tourism Guest Pass Ticket Card styles */
+    .tourism-ticket-card {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.98));
+      border: 1px solid var(--accent-blue);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(0, 240, 255, 0.25);
+      font-family: var(--font-primary);
+      animation: ticketEntrance 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      perspective: 1000px;
+      max-width: 650px !important;
+      width: 100%;
+    }
+
+    body.light-theme .tourism-ticket-card {
+      background: linear-gradient(135deg, #ffffff, #f1f5f9);
+      border: 1px solid rgba(2, 132, 199, 0.4);
+      box-shadow: 0 15px 35px rgba(2, 132, 199, 0.15);
+    }
+
+    @keyframes ticketEntrance {
+      0% {
+        opacity: 0;
+        transform: translateY(50px) rotateX(-15deg);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotateX(0deg);
+      }
+    }
+
+    .ticket-header {
+      background: linear-gradient(90deg, #ff9933, #138808);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      font-weight: 800;
+      font-family: var(--font-display);
+      letter-spacing: 1px;
+      font-size: 0.85rem;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+    }
+
+    .ticket-header .pass-type {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+    }
+
+    .ticket-body {
+      display: flex;
+      position: relative;
+    }
+
+    @media (max-width: 580px) {
+      .ticket-body {
+        flex-direction: column;
+      }
+
+      .ticket-divider {
+        height: 2px !important;
+        width: 100% !important;
+        margin: 10px 0;
+      }
+
+      .ticket-divider .notch.top {
+        left: -10px !important;
+        top: -10px !important;
+      }
+
+      .ticket-divider .notch.bottom {
+        right: -10px !important;
+        bottom: -10px !important;
+      }
+
+      .ticket-stub {
+        border-left: none !important;
+        border-top: 1px dashed rgba(255, 255, 255, 0.15);
+        padding-top: 20px;
+      }
+    }
+
+    .ticket-main {
+      flex: 1.6;
+      padding: 25px;
+    }
+
+    .ticket-divider {
+      width: 2px;
+      position: relative;
+      background-image: linear-gradient(to bottom, transparent 40%, rgba(255, 255, 255, 0.1) 40%, rgba(255, 255, 255, 0.1) 60%, transparent 60%);
+      background-size: 1px 10px;
+      background-repeat: repeat-y;
+      margin: 0 10px;
+    }
+
+    body.light-theme .ticket-divider {
+      background-image: linear-gradient(to bottom, transparent 40%, rgba(0, 0, 0, 0.1) 40%, rgba(0, 0, 0, 0.1) 60%, transparent 60%);
+    }
+
+    .ticket-divider .notch {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: #080d1a;
+      border-radius: 50%;
+      z-index: 10;
+    }
+
+    body.light-theme .ticket-divider .notch {
+      background: rgba(8, 13, 26, 0.85);
+    }
+
+    .ticket-divider .notch.top {
+      top: -10px;
+      left: -9px;
+      box-shadow: inset 0 -3px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .ticket-divider .notch.bottom {
+      bottom: -10px;
+      left: -9px;
+      box-shadow: inset 0 3px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .ticket-stub {
+      flex: 1;
+      padding: 25px;
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      border-left: 1px dashed rgba(255, 255, 255, 0.1);
+      text-align: center;
+    }
+
+    body.light-theme .ticket-stub {
+      background: rgba(15, 23, 42, 0.02);
+      border-left: 1px dashed rgba(15, 23, 42, 0.1);
+    }
+
+    .stub-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+
+    .stub-icon {
+      font-size: 2.5rem;
+      margin: 10px 0;
+      filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.2));
+    }
+
+    .stub-info {
+      margin-bottom: 15px;
+    }
+
+    .stub-info .label {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 6px;
+    }
+
+    .stub-info .val {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .ticket-stub .barcode {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      color: var(--text-secondary);
+      margin-top: auto;
+      opacity: 0.6;
+    }
+
+    @keyframes spin {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 5px var(--accent-blue));
+      }
+
+      50% {
+        transform: scale(1.1);
+        filter: drop-shadow(0 0 20px var(--accent-blue));
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="main-header">
+    <h1 class="brand-title">TRAVEL & STAY BOOKINGS</h1>
+    <p class="brand-subtitle">Book Flights, Trains, Buses, Cabs, & Proximity Hotels</p>
+
+    <nav class="main-nav">
+      <a href="../index.html">Home</a>
+      <a href="guid.html">Guide & Map</a>
+      <a href="booking.html">Bookings</a>
+      <a href="fitness.html">Fitness Pass</a>
+      <a href="swachh.html">Swachh Bharat</a>
+    </nav>
+  </header>
+
+  <div class="booking-container">
+
+    <div class="booking-card">
+      <!-- Tabs Selector -->
+      <div class="tabs-header">
+        <button class="tab-btn active" onclick="switchTab('flights')">Flights</button>
+        <button class="tab-btn" onclick="switchTab('trains')">Trains</button>
+        <button class="tab-btn" onclick="switchTab('buses')">Buses</button>
+        <button class="tab-btn" onclick="switchTab('cabs')">Cab Suvidha</button>
+        <button class="tab-btn" onclick="switchTab('hotels')">Hotels</button>
+      </div>
+
+      <!-- Flights Pane -->
+      <div class="booking-pane active" id="pane-flights">
+        <h3 style="margin-bottom:15px; font-family:var(--font-display);">Book domestic flights to regional hubs</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>From</label>
+            <select id="flight-from">
+              <option value="delhi">Delhi (DEL)</option>
+              <option value="mumbai">Mumbai (BOM)</option>
+              <option value="bengaluru">Bengaluru (BLR)</option>
+              <option value="hyderabad">Hyderabad (HYD)</option>
+              <option value="chennai">Chennai (MAA)</option>
+              <option value="kolkata">Kolkata (CCU)</option>
+              <option value="goa">Goa (GOI)</option>
+              <option value="jaipur">Jaipur (JAI)</option>
+              <option value="kochi">Kochi (COK)</option>
+              <option value="guwahati">Guwahati (GAU)</option>
+              <option value="raipur">Raipur (RPR)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>To</label>
+            <select id="flight-to">
+              <option value="raipur">Raipur Swami Vivekananda (RPR)</option>
+              <option value="jagdalpur">Jagdalpur Airport (JGB)</option>
+              <option value="bilaspur">Bilaspur Chakarbhata (PBF)</option>
+              <option value="delhi">Delhi (DEL)</option>
+              <option value="mumbai">Mumbai (BOM)</option>
+              <option value="bengaluru">Bengaluru (BLR)</option>
+              <option value="hyderabad">Hyderabad (HYD)</option>
+              <option value="chennai">Chennai (MAA)</option>
+              <option value="kolkata">Kolkata (CCU)</option>
+              <option value="goa">Goa (GOI)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Travel Date</label>
+            <input type="date" value="2026-06-20">
+          </div>
+          <div class="form-group">
+            <label>Class</label>
+            <select>
+              <option>Economy</option>
+              <option>Premium Economy</option>
+              <option>Business</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-book" style="background:var(--secondary-gradient);" onclick="triggerSearch('Flights')">🔍
+          Search Available Flights</button>
+      </div>
+
+      <!-- Trains Pane -->
+      <div class="booking-pane" id="pane-trains">
+        <h3 style="margin-bottom:15px; font-family:var(--font-display);">Book SECR & Central Express Trains</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Source Station</label>
+            <select id="train-from">
+              <option value="mumbai">Mumbai CSMT (CSMT)</option>
+              <option value="delhi">New Delhi (NDLS)</option>
+              <option value="howrah">Howrah Jn (HWH)</option>
+              <option value="bengaluru">KSR Bengaluru (SBC)</option>
+              <option value="chennai">Chennai Central (MAS)</option>
+              <option value="secunderabad">Secunderabad Jn (SC)</option>
+              <option value="pune">Pune Jn (PUNE)</option>
+              <option value="ahmedabad">Ahmedabad Jn (ADI)</option>
+              <option value="patna">Patna Jn (PNBE)</option>
+              <option value="lucknow">Lucknow Charbagh (LKO)</option>
+              <option value="raipur">Raipur Jn (R)</option>
+              <option value="bilaspur">Bilaspur Jn (BSP)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Destination Station</label>
+            <select id="train-to">
+              <option value="raipur">Raipur Jn (R)</option>
+              <option value="bilaspur">Bilaspur Jn (BSP)</option>
+              <option value="jagdalpur">Jagdalpur (JDB)</option>
+              <option value="mumbai">Mumbai CSMT (CSMT)</option>
+              <option value="delhi">New Delhi (NDLS)</option>
+              <option value="howrah">Howrah Jn (HWH)</option>
+              <option value="bengaluru">KSR Bengaluru (SBC)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Journey Date</label>
+            <input type="date" value="2026-06-21">
+          </div>
+          <div class="form-group">
+            <label>Quota</label>
+            <select>
+              <option>General</option>
+              <option>Ladies</option>
+              <option>Tatkal</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-book" style="background:var(--secondary-gradient);" onclick="triggerSearch('Trains')">🔍
+          Search Trains</button>
+      </div>
+
+      <!-- Buses Pane -->
+      <div class="booking-pane" id="pane-buses">
+        <h3 style="margin-bottom:15px; font-family:var(--font-display);">Book regional Luxury Sleeper & Express buses
+        </h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>From City</label>
+            <select id="bus-from">
+              <option value="raipur">Raipur Terminal</option>
+              <option value="delhi">Delhi ISBT</option>
+              <option value="mumbai">Mumbai Central</option>
+              <option value="bengaluru">Bengaluru Majestic</option>
+              <option value="hyderabad">Hyderabad MGBS</option>
+              <option value="pune">Pune Swargate</option>
+              <option value="indore">Indore Sarwate</option>
+              <option value="bilaspur">Bilaspur Terminal</option>
+              <option value="jagdalpur">Jagdalpur Terminal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>To City</label>
+            <select id="bus-to">
+              <option value="jagdalpur">Jagdalpur (Bastar)</option>
+              <option value="ambikapur">Ambikapur (Surguja)</option>
+              <option value="mainpat">Mainpat Plateau</option>
+              <option value="raipur">Raipur City</option>
+              <option value="bilaspur">Bilaspur City</option>
+              <option value="nagpur">Nagpur Terminal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Travel Date</label>
+            <input type="date" value="2026-06-22">
+          </div>
+          <div class="form-group">
+            <label>Bus Type</label>
+            <select>
+              <option>AC Sleeper (2+1)</option>
+              <option>Non-AC Sleeper</option>
+              <option>AC Seater</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-book" style="background:var(--secondary-gradient);" onclick="triggerSearch('Buses')">🔍
+          Search Buses</button>
+      </div>
+
+      <!-- Cabs Pane -->
+      <div class="booking-pane" id="pane-cabs">
+        <h3 style="margin-bottom:15px; font-family:var(--font-display);">Cab Suvidha: Outstation & Local Hourly bookings
+        </h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Pickup Location</label>
+            <select id="cab-from">
+              <option value="raipur_apt">Raipur Airport (RPR)</option>
+              <option value="raipur_rly">Raipur Railway Station</option>
+              <option value="jagdalpur">Jagdalpur Airport</option>
+              <option value="delhi">Delhi Airport (DEL)</option>
+              <option value="mumbai">Mumbai Airport (BOM)</option>
+              <option value="bengaluru">Bengaluru Airport (BLR)</option>
+              <option value="hyderabad">Hyderabad Airport (HYD)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Drop Location / City</label>
+            <select id="cab-to">
+              <option value="chitrakote">Chitrakote Waterfalls</option>
+              <option value="mainpat">Mainpat Hills</option>
+              <option value="sirpur">Sirpur Archeological Ruins</option>
+              <option value="delhi_city">Delhi Local Sightseeing</option>
+              <option value="mumbai_city">Mumbai Local Sightseeing</option>
+              <option value="bengaluru_city">Bengaluru Palace & Local</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Pickup Date</label>
+            <input type="date" value="2026-06-20">
+          </div>
+          <div class="form-group">
+            <label>Cab Category</label>
+            <select>
+              <option>Sedan (Dzire / Etios)</option>
+              <option>SUV (Ertiga / Innova)</option>
+              <option>Hatchback (WagonR / Tiago)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-book" style="background:var(--secondary-gradient);" onclick="triggerSearch('Cabs')">🔍 Search
+          Cabs</button>
+      </div>
+
+      <!-- Hotels Pane -->
+      <div class="booking-pane" id="pane-hotels">
+        <h3 style="margin-bottom:15px; font-family:var(--font-display);">Proximity Hotel Recommendations</h3>
+        <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:15px;">Locate budget accommodations under
+          ₹1,500/night near tourist hubs.</p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Near Destination Hub</label>
+            <select id="hotel-hub" onchange="filterHotelsByHub()">
+              <option value="jagdalpur" selected>🌊 Jagdalpur Hub (Chitrakote/Kutumsar)</option>
+              <option value="raipur">🏛️ Raipur Hub (Sirpur Temple)</option>
+              <option value="ambikapur">🏔️ Ambikapur Hub (Mainpat Hills)</option>
+              <option value="delhi">🏛️ New Delhi (Connaught Place / Aerocity)</option>
+              <option value="mumbai">🏝️ Mumbai Hub (Colaba / Marine Drive)</option>
+              <option value="bengaluru">🌳 Bengaluru Hub (Indiranagar / MG Road)</option>
+              <option value="goa">🏖️ Goa Hub (Calangute / Panaji)</option>
+              <option value="jaipur">🏰 Jaipur Hub (Pink City / Amer)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Check-in Date</label>
+            <input type="date" value="2026-06-20">
+          </div>
+          <div class="form-group">
+            <label>Guests</label>
+            <select>
+              <option>1 Guest</option>
+              <option selected>2 Guests</option>
+              <option>3+ Guests</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Deals Section -->
+    <h2 style="font-family:var(--font-display); font-size:1.8rem; margin:30px 0 15px; color:var(--text-primary);"
+      id="deals-heading">Popular Deals & Packages</h2>
+    <div class="deals-grid" id="deals-container">
+      <!-- Content populated dynamically based on tab selection -->
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="booking-loading-overlay"
+    style="display:none; position:fixed; inset:0; background:rgba(8,13,26,0.92); backdrop-filter:blur(15px); z-index:100000; align-items:center; justify-content:center; flex-direction:column; text-align:center; padding: 20px;">
+    <div class="loading-animation-container" style="position:relative; width:150px; height:150px; margin-bottom:25px;">
+      <div class="pulsing-circle"
+        style="position:absolute; inset:0; border:4px dashed var(--accent-blue); border-radius:50%; animation: spin 8s linear infinite;">
+      </div>
+      <div class="inner-icon"
+        style="position:absolute; inset:20px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:50%; font-size:3rem; animation: pulse 2s ease-in-out infinite;"
+        id="loading-transport-icon">✈️</div>
+    </div>
+    <h3
+      style="color:var(--text-primary); font-family:var(--font-display); font-size:1.6rem; margin-bottom:10px; font-weight:700;"
+      id="loading-header-title">Connecting to Booking Portal...</h3>
+    <p id="loading-status-text"
+      style="color:var(--accent-blue); font-size:1.1rem; font-weight:600; min-height:24px; letter-spacing:0.5px;">
+      Initializing reservation protocols...</p>
+    <div class="progress-bar-container"
+      style="width:280px; height:6px; background:rgba(255,255,255,0.1); border-radius:3px; margin-top:25px; overflow:hidden; border: 1px solid rgba(255,255,255,0.05);">
+      <div id="loading-progress-bar"
+        style="width:0%; height:100%; background:linear-gradient(to right, #ff9933, #00f0ff, #138808); transition: width 0.1s linear;">
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Booking Input Modal -->
+  <div class="success-modal" id="details-modal" style="display: none;">
+    <div class="tourism-ticket-card">
+      <div class="ticket-header">
+        <div class="logo">🇮🇳 BHARAT TOURISM</div>
+        <div class="pass-type" id="details-pass-type">HOTEL GUEST PASS</div>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-main">
+          <h2 style="color:var(--accent-blue); font-size:1.4rem; margin-bottom:5px; font-family:var(--font-display);"
+            id="details-modal-title">Enter Details</h2>
+          <p style="color:var(--text-secondary); font-size:0.8rem; margin-bottom:15px;">Provide traveler details to
+            secure your booking reference.</p>
+
+          <form id="booking-details-form" onsubmit="confirmBooking(event)"
+            style="display:flex; flex-direction:column; gap:12px;">
+            <div id="dynamic-form-fields" style="display:flex; flex-direction:column; gap:12px;">
+              <!-- Dynamically populated fields -->
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:10px;">
+              <button type="button" onclick="closeDetailsModal()" class="btn-book"
+                style="background:#4b5563; flex:1; padding: 10px; font-size: 0.9rem;">Cancel</button>
+              <button type="submit" class="btn-book"
+                style="background:var(--secondary-gradient); flex:2; padding: 10px; font-size: 0.9rem;">Book Now
+                &rarr;</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="ticket-divider">
+          <div class="notch top"></div>
+          <div class="notch bottom"></div>
+        </div>
+
+        <div class="ticket-stub">
+          <div class="stub-badge" id="stub-badge-type">GUEST PASS</div>
+          <div class="stub-icon" id="stub-icon-emoji">🏨</div>
+          <div class="stub-info">
+            <div class="label">STATUS</div>
+            <div class="val" style="color: #10b981;">APPROVED</div>
+            <div class="label">PASS TYPE</div>
+            <div class="val" id="stub-pass-type" style="font-size: 0.8rem;">HOTEL</div>
+            <div class="label">DESTINATION</div>
+            <div class="val" id="stub-dest-val"
+              style="font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px;">
+              JAGDALPUR</div>
+          </div>
+          <div class="barcode">
+            ||||| | |||| || ||| | |||
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Confirmation Modal -->
+  <div class="success-modal" id="booking-modal">
+    <div class="modal-content">
+      <h2 style="color:#10b981; font-size:2rem; margin-bottom:15px; font-family:var(--font-display);">🎉 Booking
+        Confirmed!</h2>
+      <p style="color:var(--text-primary); font-size:1.05rem; line-height:1.6; margin-bottom:20px;" id="modal-msg"></p>
+
+      <div
+        style="background:rgba(16, 185, 129, 0.1); border:1px solid #10b981; border-radius:12px; padding:15px; margin-bottom:25px;">
+        <span style="color:#34d399; font-weight:bold; font-size:1.1rem;">⭐ +150 Star Prizes Points Awarded!</span>
+      </div>
+
+      <button onclick="closeModal()" class="btn-book" style="background:var(--secondary-gradient);">Awesome, Go
+        Back</button>
+    </div>
+  </div>
+
+  <script>
+    // Mock databases
+    const flightDeals = [
+      { title: "Delhi to Raipur Direct", meta: "IndiGo 6E-2051 | Duration 2h 00m", price: "₹3,799", tag: "Flights" },
+      { title: "Mumbai to Raipur Non-Stop", meta: "Air India AI-651 | Duration 1h 45m", price: "₹4,120", tag: "Flights" },
+      { title: "Bengaluru to Jagdalpur", meta: "Alliance Air 9I-811 | Duration 2h 30m", price: "₹5,200", tag: "Flights" }
+    ];
+
+    const trainDeals = [
+      { title: "Gitanjali Express", meta: "Train 12859 | CSMT to Raipur Junction | SL/3A/2A", price: "₹450 - ₹1,200", tag: "Trains" },
+      { title: "Howrah Duronto Express", meta: "Train 12262 | Raipur to Bilaspur | 3A/2A/1A", price: "₹850", tag: "Trains" },
+      { title: "Samta Express", meta: "Train 12808 | H.Nizamuddin to Raipur | SL/3A", price: "₹680", tag: "Trains" }
+    ];
+
+    const busDeals = [
+      { title: "Mahendra AC Sleeper", meta: "Raipur terminal to Jagdalpur | 10:00 PM departure", price: "₹750", tag: "Buses" },
+      { title: "Payal Travels Volvo AC", meta: "Raipur to Ambikapur (Mainpat) | Luxury Recliner", price: "₹920", tag: "Buses" },
+      { title: "Royal Travels Direct", meta: "Bilaspur terminal to Jagdalpur | Daily sleeper", price: "₹800", tag: "Buses" }
+    ];
+
+    const cabDeals = [
+      { title: "Swift Dzire (Sedan)", meta: "Raipur Airport to Sirpur | Private AC Cab | Max 4 Passengers", price: "₹2,100 (All Incl.)", tag: "Cabs" },
+      { title: "Ertiga Premium (SUV)", meta: "Jagdalpur Station to Chitrakote | Private AC | Max 6 Passengers", price: "₹1,800", tag: "Cabs" },
+      { title: "Innova Crysta Luxury", meta: "Raipur Airport to Mainpat | Outstation | Max 7 Passengers", price: "₹6,500", tag: "Cabs" }
+    ];
+
+    const hotelsDatabase = [
+      { hub: "jagdalpur", title: "Bastar Greens Eco Resort", meta: "Near Chitrakote, Jagdalpur | Duration: 3.5 km", price: "₹1,250/night", tag: "Hotels" },
+      { hub: "jagdalpur", title: "Hotel Chitrakote River View", meta: "Bastar | Duration: 0.8 km to falls", price: "₹1,400/night", tag: "Hotels" },
+      { hub: "ambikapur", title: "Mainpat Shail Shikhar Lodge", meta: "Mainpat Hill Station | Duration: 2.1 km", price: "₹980/night", tag: "Hotels" },
+      { hub: "ambikapur", title: "Tibetan Monastery Guest House", meta: "Mainpat Hills | Duration: 0.5 km", price: "₹650/night", tag: "Hotels" },
+      { hub: "raipur", title: "Raipur Transit Inn", meta: "Raipur Station Road | Duration: 1.2 km to Junction", price: "₹1,150/night", tag: "Hotels" },
+      { hub: "raipur", title: "Sirpur Archaeological Tourist Lodge", meta: "Sirpur Heritage site | Duration: 0.4 km", price: "₹1,300/night", tag: "Hotels" },
+      { hub: "delhi", title: "The Imperial Heritage Inn", meta: "Connaught Place, New Delhi | Duration: 0.5 km to Metro", price: "₹1,450/night", tag: "Hotels" },
+      { hub: "delhi", title: "Aerocity Transit Stay", meta: "Near IGI Airport, New Delhi | Duration: 1.5 km", price: "₹1,299/night", tag: "Hotels" },
+      { hub: "mumbai", title: "Colaba Tourist Guest House", meta: "Near Gateway of India, Colaba | Duration: 0.2 km", price: "₹1,350/night", tag: "Hotels" },
+      { hub: "mumbai", title: "Marine Drive View Dorms", meta: "Marine Drive, Mumbai | Duration: 1.0 km to station", price: "₹950/night", tag: "Hotels" },
+      { hub: "bengaluru", title: "Indiranagar Green Stay", meta: "Indiranagar, Bengaluru | Duration: 0.4 km to Metro", price: "₹1,200/night", tag: "Hotels" },
+      { hub: "bengaluru", title: "Silicon Valley Premium Dorms", meta: "Koromangala, Bengaluru | Duration: 0.8 km", price: "₹899/night", tag: "Hotels" },
+      { hub: "goa", title: "Calangute Beachside Cottages", meta: "Calangute Beach, North Goa | Duration: 0.1 km to Beach", price: "₹1,499/night", tag: "Hotels" },
+      { hub: "goa", title: "Panaji Heritage Portuguese Villa", meta: "Fontainhas, Panaji | Duration: 0.6 km", price: "₹1,250/night", tag: "Hotels" },
+      { hub: "jaipur", title: "Hawa Mahal View Palace Stay", meta: "Pink City, Jaipur | Duration: 0.3 km to Hawa Mahal", price: "₹1,100/night", tag: "Hotels" },
+      { hub: "jaipur", title: "Amer Heritage Homestay", meta: "Near Amer Fort, Jaipur | Duration: 1.2 km", price: "₹900/night", tag: "Hotels" }
+    ];
+
+    let currentTab = 'flights';
+    let selectedDeal = null;
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.booking-pane').forEach(pane => pane.classList.remove('active'));
+
+      // Find trigger button
+      const buttons = document.querySelectorAll('.tab-btn');
+      const targetBtn = Array.from(buttons).find(b => b.innerText.toLowerCase().includes(tabId.substring(0, 3)));
+      if (targetBtn) targetBtn.classList.add('active');
+
+      const pane = document.getElementById(`pane-${tabId}`);
+      if (pane) pane.classList.add('active');
+
+      renderDeals(tabId);
+    }
+
+    function renderDeals(type) {
+      const heading = document.getElementById('deals-heading');
+      const container = document.getElementById('deals-container');
+      container.innerHTML = '';
+
+      if (type === 'flights') {
+        heading.innerText = "Popular Flight Deals to Chhattisgarh";
+        container.innerHTML = flightDeals.map(d => getDealHTML(d)).join('');
+      } else if (type === 'trains') {
+        heading.innerText = "Recommended Express Trains";
+        container.innerHTML = trainDeals.map(d => getDealHTML(d)).join('');
+      } else if (type === 'buses') {
+        heading.innerText = "Available Inter-city Luxury Buses";
+        container.innerHTML = busDeals.map(d => getDealHTML(d)).join('');
+      } else if (type === 'cabs') {
+        heading.innerText = "Cab Suvidha Outstation Services";
+        container.innerHTML = cabDeals.map(d => getDealHTML(d)).join('');
+      } else if (type === 'hotels') {
+        heading.innerText = "Recommended Proximity Hotels (< ₹1,500)";
+        filterHotelsByHub();
+      }
+    }
+
+    function getDealHTML(deal) {
+      const encodedDeal = encodeURIComponent(JSON.stringify(deal));
+      
+      // Determine dynamic mock reviews
+      let ratingScore = (4.5 + Math.random() * 0.4).toFixed(1);
+      let reviewCount = Math.floor(80 + Math.random() * 150);
+      
+      // Dynamic details based on tag
+      let extraInfo = '';
+      if (deal.tag === 'Hotels') {
+        extraInfo = `
+          <div style="font-size:0.8rem; color:#10b981; font-weight:bold; margin-bottom:8px; display:flex; align-items:center; gap:4px;">
+            🏨 <span>Govt Tourism Approved</span> | 🟢 <span>Rooms Available</span>
+          </div>
+          <div style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:12px; display:flex; justify-content:space-between;">
+            <span>Tax/GST: Excluded</span>
+            <span style="color:#a78bfa;">🍃 Eco Certified</span>
+          </div>
+        `;
+      } else if (deal.tag === 'Flights' || deal.tag === 'Trains' || deal.tag === 'Buses') {
+        extraInfo = `
+          <div style="font-size:0.8rem; color:#fbbf24; font-weight:bold; margin-bottom:8px; display:flex; align-items:center; gap:4px;">
+            🎫 <span>Instant Ticket Generation</span> | 🟢 <span>Seats Left: ${Math.floor(3 + Math.random() * 6)}</span>
+          </div>
+          <div style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:12px; display:flex; justify-content:space-between;">
+            <span>State Subsidy: 15% Applied</span>
+            <span style="color:#34d399;">🍃 Low Carbon</span>
+          </div>
+        `;
+      } else {
+        extraInfo = `
+          <div style="font-size:0.8rem; color:#00ffff; font-weight:bold; margin-bottom:8px; display:flex; align-items:center; gap:4px;">
+            🚗 <span>Verified Driver & AC Vehicle</span> | 🟢 <span>Available Now</span>
+          </div>
+          <div style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:12px; display:flex; justify-content:space-between;">
+            <span>Toll & Fuel: Included</span>
+            <span style="color:#00ffff;">📍 Live GPS Tracking</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="deal-card">
+          <span class="deal-badge">${deal.tag}</span>
+          <div style="display:flex; gap:4px; align-items:center; font-size:0.8rem; color:#fbbf24; margin-bottom:6px;">
+            <span>⭐ ${ratingScore}</span>
+            <span style="color:var(--text-secondary);">(${reviewCount} reviews)</span>
+          </div>
+          <div class="deal-title">${deal.title}</div>
+          <div class="deal-meta" style="margin-bottom:12px;">${deal.meta}</div>
+          ${extraInfo}
+          <div class="deal-price">${deal.price}</div>
+          <button class="btn-book" onclick="openDetailForm('${encodedDeal}')">Instant Book &rarr;</button>
+        </div>
+      `;
+    }
+
+    function filterHotelsByHub() {
+      const hub = document.getElementById('hotel-hub').value;
+      const container = document.getElementById('deals-container');
+      const filtered = hotelsDatabase.filter(h => h.hub === hub);
+      container.innerHTML = filtered.map(d => getDealHTML(d)).join('');
+    }
+
+    function triggerSearch(type) {
+      alert(`🔍 Searching all available ${type} deals... Filtered for best prices.`);
+      renderDeals(currentTab);
+    }
+
+    function openDetailForm(dealStr) {
+      const activeUserEmail = localStorage.getItem('cg_active_user_email');
+      if (!activeUserEmail) {
+        alert("Booking Denied: Please sign in to your Tourist Member Portal on the Home page first to proceed with booking.");
+        window.location.href = "../index.html#home-portal-card";
+        return;
+      }
+
+      selectedDeal = JSON.parse(decodeURIComponent(dealStr));
+
+      // Setup loading states
+      const loadingOverlay = document.getElementById('booking-loading-overlay');
+      const transportIcon = document.getElementById('loading-transport-icon');
+      const headerTitle = document.getElementById('loading-header-title');
+      const statusText = document.getElementById('loading-status-text');
+      const progressBar = document.getElementById('loading-progress-bar');
+
+      let icon = '✈️';
+      let formType = 'GUEST PASS';
+      if (selectedDeal.tag === 'Hotels') {
+        icon = '🏨';
+        formType = 'HOTEL PASS';
+      } else if (selectedDeal.tag === 'Trains') {
+        icon = '🚇';
+        formType = 'TRAIN PASS';
+      } else if (selectedDeal.tag === 'Buses') {
+        icon = '🚌';
+        formType = 'BUS PASS';
+      } else if (selectedDeal.tag === 'Cabs') {
+        icon = '🚗';
+        formType = 'CAB PASS';
+      }
+
+      transportIcon.innerText = icon;
+      headerTitle.innerText = `Connecting to ${selectedDeal.tag} Booking Gateway...`;
+      progressBar.style.width = '0%';
+      loadingOverlay.style.display = 'flex';
+
+      const messages = [
+        "Initializing secure travel handshakes...",
+        "Querying seat availability and room listings...",
+        "Applying tourist subsidies & state discounts...",
+        "Generating official digital travel permits...",
+        "Finalizing your premium tourist voucher..."
+      ];
+
+      let progress = 0;
+      const progressInterval = setInterval(() => {
+        progress += 4;
+        progressBar.style.width = `${progress}%`;
+
+        const messageIndex = Math.min(Math.floor(progress / 20), messages.length - 1);
+        statusText.innerText = messages[messageIndex];
+
+        if (progress >= 100) {
+          clearInterval(progressInterval);
+          loadingOverlay.style.display = 'none';
+          showActualForm(formType, icon);
+        }
+      }, 100);
+    }
+
+    function showActualForm(formType, icon) {
+      const fieldsContainer = document.getElementById('dynamic-form-fields');
+      const title = document.getElementById('details-modal-title');
+
+      title.innerText = `Book ${selectedDeal.title}`;
+      fieldsContainer.innerHTML = '';
+
+      // Update stub elements
+      document.getElementById('details-pass-type').innerText = `${selectedDeal.tag.toUpperCase()} PASS & PERMIT`;
+      document.getElementById('stub-badge-type').innerText = `${selectedDeal.tag.toUpperCase()} PASS`;
+      document.getElementById('stub-icon-emoji').innerText = icon;
+      document.getElementById('stub-pass-type').innerText = selectedDeal.tag.toUpperCase();
+
+      // Try to determine destination name
+      let destination = "CG DEST";
+      if (selectedDeal.title.includes("to")) {
+        destination = selectedDeal.title.split("to")[1].trim().split(" ")[0].toUpperCase();
+      } else if (selectedDeal.title.includes("to") === false && selectedDeal.title.includes("View") || selectedDeal.title.includes("Lodge") || selectedDeal.title.includes("Resort") || selectedDeal.title.includes("House") || selectedDeal.title.includes("Inn")) {
+        destination = selectedDeal.hub ? selectedDeal.hub.toUpperCase() : "HOTEL";
+      } else {
+        destination = selectedDeal.title.split(" ")[0].toUpperCase();
+      }
+      document.getElementById('stub-dest-val').innerText = destination;
+
+      if (selectedDeal.tag === 'Hotels') {
+        fieldsContainer.innerHTML = `
+          <div class="form-group">
+            <label>Primary Guest Name</label>
+            <input type="text" id="cust-name" required placeholder="E.g., Shoubhik Bhattacharya">
+          </div>
+          <div class="form-group">
+            <label>Mobile Number</label>
+            <input type="tel" id="cust-phone" required placeholder="E.g., 9876543210">
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Check-In Date</label>
+              <input type="date" id="book-date" required value="2026-06-20">
+            </div>
+            <div class="form-group">
+              <label>No. of Guests</label>
+              <select id="book-guests">
+                <option value="1 Guest">1 Guest</option>
+                <option value="2 Guests" selected>2 Guests</option>
+                <option value="3 Guests">3 Guests</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Room Category</label>
+            <select id="book-option">
+              <option value="Standard Non-AC">Standard Non-AC</option>
+              <option value="Deluxe AC" selected>Deluxe AC</option>
+              <option value="Premium Suite">Premium Suite</option>
+            </select>
+          </div>
+        `;
+      } else if (selectedDeal.tag === 'Buses') {
+        fieldsContainer.innerHTML = `
+          <div class="form-group">
+            <label>Passenger Name</label>
+            <input type="text" id="cust-name" required placeholder="E.g., Shoubhik Bhattacharya">
+          </div>
+          <div class="form-group">
+            <label>Passenger Age & Gender</label>
+            <input type="text" id="cust-age-gender" required placeholder="E.g., 28, Male">
+          </div>
+          <div class="form-group">
+            <label>Mobile Number</label>
+            <input type="tel" id="cust-phone" required placeholder="E.g., 9876543210">
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Journey Date</label>
+              <input type="date" id="book-date" required value="2026-06-22">
+            </div>
+            <div class="form-group">
+              <label>Seat Preference</label>
+              <select id="book-option">
+                <option value="Window Seat (Lower Berth)">Window Seat (Lower Berth)</option>
+                <option value="Aisle Seat (Lower Berth)">Aisle Seat (Lower Berth)</option>
+                <option value="Window Seat (Upper Berth)">Window Seat (Upper Berth)</option>
+              </select>
+            </div>
+          </div>
+        `;
+      } else {
+        // Uniform Form for Cabs, Trains, Flights
+        fieldsContainer.innerHTML = `
+          <div class="form-group">
+            <label>Lead Passenger Name</label>
+            <input type="text" id="cust-name" required placeholder="E.g., Shoubhik Bhattacharya">
+          </div>
+          <div class="form-group">
+            <label>Mobile Number</label>
+            <input type="tel" id="cust-phone" required placeholder="E.g., 9876543210">
+          </div>
+          <div class="form-group">
+            <label>Travel Date</label>
+            <input type="date" id="book-date" required value="2026-06-20">
+          </div>
+          <input type="hidden" id="book-option" value="General Ticket">
+        `;
+      }
+
+      document.getElementById('details-modal').style.display = 'flex';
+    }
+
+    function closeDetailsModal() {
+      document.getElementById('details-modal').style.display = 'none';
+    }
+
+    function confirmBooking(event) {
+      event.preventDefault();
+
+      const custName = document.getElementById('cust-name').value;
+      const custPhone = document.getElementById('cust-phone').value;
+      const bookDate = document.getElementById('book-date').value;
+      const bookOption = document.getElementById('book-option').value;
+      const bookGuests = document.getElementById('book-guests') ? document.getElementById('book-guests').value : '1 Passenger';
+
+      closeDetailsModal();
+
+      // Add to localStorage Active Bookings array
+      const activeBookings = JSON.parse(localStorage.getItem('cg_active_bookings') || '[]');
+      const refCode = `${selectedDeal.tag.substring(0, 2).toUpperCase()}-${Math.floor(100000 + Math.random() * 900000)}`;
+
+      const newBooking = {
+        ref: refCode,
+        name: selectedDeal.title,
+        date: bookDate,
+        guests: `${bookOption} | ${bookGuests}`,
+        fare: selectedDeal.price,
+        custName: custName,
+        custPhone: custPhone,
+        type: selectedDeal.tag,
+        status: "Confirmed"
+      };
+
+      activeBookings.push(newBooking);
+      localStorage.setItem('cg_active_bookings', JSON.stringify(activeBookings));
+
+      // Add Star Points
+      const currentPoints = parseInt(localStorage.getItem('cg_star_prizes') || '0');
+      const newPoints = currentPoints + 150;
+      localStorage.setItem('cg_star_prizes', newPoints);
+
+      const msg = `Successfully booked **${selectedDeal.title}** for **${custName}** on **${bookDate}**.<br><br>
+        <strong>Reference Code:</strong> <code>${refCode}</code><br>
+        <strong>Details:</strong> ${bookOption} (${bookGuests})<br>
+        <strong>Fare Paid:</strong> ${selectedDeal.price}<br><br>
+        Your travel pass details have been successfully synchronized with your **Member Portal**.`;
+
+      document.getElementById('modal-msg').innerHTML = msg;
+      document.getElementById('booking-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('booking-modal').style.display = 'none';
+      location.reload();
+    }
+
+    // Load initial
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDeals('flights');
+    });
+  </script>
+  <script src="../js/theme-toggle.js"></script>
+</body>
+
+</html>

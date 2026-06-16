@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swachh Bharat Grievance Portal - Bharat Tourism</title>
+  <link rel="stylesheet" href="../style.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Firebase Compat SDK CDNs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth-helper.js"></script>
+
+  <style>
+    .swachh-container {
+      max-width: 1200px;
+      margin: 0 auto 50px;
+      padding: 0 20px;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      border-radius: 24px;
+      padding: 35px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--border-glass);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text-primary);
+      outline: none;
+      font-family: var(--font-primary);
+      font-size: 0.95rem;
+      transition: var(--transition-smooth);
+    }
+
+    body.light-theme .form-group input, 
+    body.light-theme .form-group select,
+    body.light-theme .form-group textarea {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      color: #0f172a;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+    }
+
+    .btn-action {
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: var(--transition-smooth);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-action:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(255, 123, 0, 0.4);
+    }
+
+    .btn-action:disabled {
+      background: #4b5563 !important;
+      cursor: not-allowed;
+      opacity: 0.6;
+      box-shadow: none;
+    }
+
+    .btn-action.sec {
+      background: var(--secondary-gradient);
+    }
+
+    .btn-action.sec:hover:not(:disabled) {
+      box-shadow: 0 4px 15px rgba(19, 136, 8, 0.4);
+    }
+
+    /* Loading styles */
+    .loading-container {
+      text-align: center;
+      padding: 50px 20px;
+    }
+
+    .pulsing-circle {
+      position: absolute;
+      inset: 0;
+      border: 4px dashed #138808;
+      border-radius: 50%;
+      animation: spin 6s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px var(--accent-blue)); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 15px var(--accent-blue)); }
+    }
+
+    /* Photo Upload / Capture Grid */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 15px;
+      margin: 20px 0 30px;
+    }
+
+    .photo-card {
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      height: 125px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: rgba(255, 255, 255, 0.02);
+      transition: var(--transition-smooth);
+      overflow: hidden;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    body.light-theme .photo-card {
+      background: rgba(15, 23, 42, 0.02);
+      border-color: rgba(15, 23, 42, 0.1);
+    }
+
+    .photo-card .delete-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(239, 68, 68, 0.8);
+      border: none;
+      color: white;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition-smooth);
+      z-index: 10;
+    }
+
+    .photo-card .delete-btn:hover {
+      background: #ef4444;
+    }
+
+    .upload-trigger {
+      border: 2px dashed var(--border-glass);
+      cursor: pointer;
+    }
+
+    .upload-trigger:hover {
+      border-color: var(--accent-blue);
+      background: rgba(0, 240, 255, 0.03);
+    }
+
+    /* Camera Viewport */
+    .camera-container {
+      margin: 20px 0;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-glass);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #camera-stream {
+      width: 100%;
+      max-width: 480px;
+      height: auto;
+      transform: scaleX(-1); /* mirror effect */
+    }
+
+    .camera-controls {
+      display: flex;
+      gap: 10px;
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.8);
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* Dashboard grids */
+    .dash-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      margin: 5px 0;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 900px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-container {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 20px;
+      height: 320px;
+      position: relative;
+    }
+
+    .portal-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      border-bottom: 1px solid var(--border-glass);
+      padding-bottom: 15px;
+    }
+
+    .portal-tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-display);
+      font-weight: bold;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .portal-tab-btn.active {
+      background: var(--primary-gradient);
+      color: white;
+    }
+
+    /* Admin Desk Table */
+    .complaints-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    .complaints-table th, .complaints-table td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .complaints-table th {
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .status-badge.dirty {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .status-badge.clean {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .admin-photo-thumb {
+      width: 45px;
+      height: 45px;
+      border-radius: 6px;
+      object-fit: cover;
+      cursor: pointer;
+      border: 1px solid var(--border-glass);
+      transition: var(--transition-smooth);
+    }
+
+    .admin-photo-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    /* Fullscreen Photo Modal */
+    .photo-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 200000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-modal-content {
+      max-width: 90%;
+      max-height: 80%;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      border: 2px solid rgba(255,255,255,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="main-header">
+    <h1 class="brand-title">SWACHH BHARAT ABHIYAN</h1>
+    <p class="brand-subtitle">Government of India Cleanliness Grievance Portal</p>
+    
+    <nav class="main-nav">
+      <a href="../index.html">Home</a>
+      <a href="guid.html">Guide & Map</a>
+      <a href="booking.html">Bookings</a>
+      <a href="fitness.html">Fitness Pass</a>
+      <a href="swachh.html">Swachh Bharat</a>
+    </nav>
+  </header>
+
+  <div class="swachh-container">
+
+    <!-- NAVIGATION TABS -->
+    <div class="portal-tabs" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; border-bottom: 1px solid var(--border-glass); padding-bottom: 10px;">
+      <div style="display: flex; gap: 10px;">
+        <button class="portal-tab-btn active" id="btn-tab-dashboard" onclick="switchMainTab('dashboard')">Dashboard & Analytics</button>
+        <button class="portal-tab-btn" id="btn-tab-report" onclick="switchMainTab('report')">Lodge Complaint</button>
+        <button class="portal-tab-btn" id="btn-tab-admin" onclick="switchMainTab('admin')">Admin Desk</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: ANALYTICS DASHBOARD -->
+    <div id="view-dashboard" class="glass-card">
+      <h2 style="font-family: var(--font-display); color: var(--text-primary); margin-bottom: 10px;">Cleanliness Analytics Desk</h2>
+      <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 25px;">
+        Real-time municipal statistics and participant logs compiled from verified citizen complaints.
+      </p>
+
+      <!-- Stat Cards -->
+      <div class="dash-stats-grid">
+        <div class="stat-box">
+          <div style="color: var(--text-secondary); font-size: 0.85rem; font-weight: bold; text-transform: uppercase;">Total Complaints</div>
+          <div class="stat-number" id="stat-total-complaints">0</div>
+        </div>
+        <div class="stat-box">
+          <div style="color: var(--text-secondary); font-size: 0.85rem; font-weight: bold; text-transform: uppercase;">Active Participants</div>
+          <div class="stat-number" id="stat-total-participants">0</div>
+        </div>
+        <div class="stat-box">
+          <div style="color: var(--text-secondary); font-size: 0.85rem; font-weight: bold; text-transform: uppercase;">Locations Cleaned</div>
+          <div class="stat-number" id="stat-cleaned-spots" style="color: #34d399;">0</div>
+        </div>
+        <div class="stat-box">
+          <div style="color: var(--text-secondary); font-size: 0.85rem; font-weight: bold; text-transform: uppercase;">Resolution Rate</div>
+          <div class="stat-number" id="stat-resolution-rate" style="color: #fbbf24;">0%</div>
+        </div>
+      </div>
+
+      <!-- Charts grid -->
+      <div class="charts-grid">
+        <div class="chart-container">
+          <h4 style="margin: 0 0 10px; color: var(--text-primary); font-size: 0.9rem; text-transform: uppercase; font-family: var(--font-display);">Complaints by Municipality</h4>
+          <canvas id="chart-locations" style="max-height: 250px;"></canvas>
+        </div>
+        <div class="chart-container">
+          <h4 style="margin: 0 0 10px; color: var(--text-primary); font-size: 0.9rem; text-transform: uppercase; font-family: var(--font-display);">Spot Status</h4>
+          <canvas id="chart-status" style="max-height: 250px;"></canvas>
+        </div>
+      </div>
+
+      <!-- Clean-up Timeline log -->
+      <div style="margin-top: 30px;">
+        <h3 style="font-family: var(--font-display); color: var(--text-primary); margin-bottom: 15px;">Recent Resolved Works Timeline</h3>
+        <div class="chart-container" style="height: 240px;">
+          <canvas id="chart-timeline" style="max-height: 190px;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: COMPLAINT REPORTING PORTAL -->
+    <div id="view-report" class="glass-card" style="display: none;">
+      
+      <!-- sub-view 1: Authentication -->
+      <div id="swachh-login-view" style="max-width: 480px; margin: 20px auto; text-align: center;">
+        <h2 style="font-family: var(--font-display); margin: 0 0 10px; color: var(--text-primary);">Swachh Bharat Citizen Login</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 25px;">
+          Authenticate to log a clean-up request with local municipalities and earn Star Prizes.
+        </p>
+        
+        <div class="auth-tabs" style="display:flex; margin-bottom:20px; border-bottom:1px solid var(--border-glass);">
+          <button type="button" id="cit-tab-signin" class="portal-tab-btn active" style="flex:1; border-radius:0;" onclick="setCitAuthAction('signin')">Sign In</button>
+          <button type="button" id="cit-tab-signup" class="portal-tab-btn" style="flex:1; border-radius:0;" onclick="setCitAuthAction('signup')">Register</button>
+        </div>
+
+        <form onsubmit="handleCitAuthSubmit(event)" style="text-align: left;">
+          <!-- Name (Hidden by default) -->
+          <div class="form-group" id="cit-name-group" style="display:none;">
+            <label>Full Name</label>
+            <input type="text" id="cit-name" placeholder="E.g., Shoubhik Bhattacharya">
+          </div>
+          
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="cit-email" required placeholder="E.g., name@domain.com">
+          </div>
+          
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="cit-pin" required placeholder="••••••••" autocomplete="new-password">
+          </div>
+          
+          <div id="login-error" style="color: #ef4444; font-size: 0.85rem; margin-bottom: 15px; font-weight: bold; display: none;">
+            Error details go here.
+          </div>
+          
+          <button type="submit" class="btn-action" id="btn-cit-auth-submit" style="width: 100%;">Authenticate & Enter</button>
+        </form>
+      </div>
+
+      <!-- sub-view 2: Loading transition -->
+      <div id="swachh-loading-view" style="display: none; max-width: 600px; margin: 40px auto;">
+        <div class="loading-container">
+          <div class="loading-animation-container" style="position: relative; width: 110px; height: 110px; margin: 0 auto 25px;">
+            <div class="pulsing-circle"></div>
+            <div style="position: absolute; inset: 15px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.04); border-radius: 50%; font-size: 2.5rem; animation: pulse 2s ease-in-out infinite;">🧹</div>
+          </div>
+          <h3 id="loading-header" style="color: var(--text-primary); font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 8px;">Connecting to Swachh Government Servers...</h3>
+          <p id="loading-status" style="color: var(--accent-blue); font-size: 0.95rem; font-weight: bold;">Establishing secure citizen gateway...</p>
+        </div>
+      </div>
+
+      <!-- sub-view 3: Dashboard desk -->
+      <div id="swachh-dashboard-view" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-glass); padding-bottom: 15px; margin-bottom: 25px;">
+          <div>
+            <h2 style="margin: 0; font-family: var(--font-display); color: var(--text-primary);">Swachh Citizen Desk</h2>
+            <p style="margin: 5px 0 0 0; color: var(--text-secondary); font-size: 0.9rem;">Log cleanliness complaints directly to CG panchayats and corporations.</p>
+          </div>
+          <button onclick="logoutSwachh()" class="btn-action" style="background: #ef4444; padding: 8px 16px; font-size: 0.9rem;">Sign Out</button>
+        </div>
+
+        <!-- STEP 1 VIEW: CAMERA / PHOTO UPLOADER -->
+        <div id="step-photos-container">
+          <h3 style="color: var(--accent-blue); font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 10px;">Step 1: Document Waste Area Photos</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">Take real-time camera captures or select photos to document the cleanliness violation (up to 5 photos).</p>
+          
+          <div style="display: flex; gap: 15px; margin: 20px 0;">
+            <button class="btn-action sec" onclick="startCamera()">Open Device Camera</button>
+            <input type="file" id="file-uploader" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+            <button class="btn-action" onclick="document.getElementById('file-uploader').click()">Upload File Photo</button>
+          </div>
+
+          <!-- Video viewport container -->
+          <div class="camera-container" id="camera-viewport-card" style="display: none;">
+            <video id="camera-stream" autoplay playsinline></video>
+            <div class="camera-controls">
+              <button class="btn-action sec" onclick="captureWebcamPhoto()">Capture Photo</button>
+              <button class="btn-action" style="background: #4b5563;" onclick="stopCamera()">Close Camera</button>
+            </div>
+          </div>
+
+          <div class="photo-grid" id="photo-grid-container">
+            <!-- Uploaded/Captured photos appear here -->
+          </div>
+          
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 25px;">Minimum of 1 photo is required to submit a Swachh grievance.</p>
+          
+          <button id="btn-next-step" onclick="goToFormStep()" class="btn-action" disabled>Next Step: Fill Grievance Details &rarr;</button>
+        </div>
+
+        <!-- STEP 2 VIEW: DETAILS FORM -->
+        <div id="step-form-container" style="display: none;">
+          <h3 style="color: var(--accent-blue); font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 20px;">Step 2: Enter Complaint Details</h3>
+          
+          <form onsubmit="submitComplaint(event)" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+              <div class="form-group">
+                <label>Complainant Full Name</label>
+                <input type="text" id="comp-name" required value="Shoubhik Bhattacharya">
+              </div>
+              <div class="form-group">
+                <label>Mobile Number (For Government SMS Action)</label>
+                <input type="tel" id="comp-phone" required value="9876543210">
+              </div>
+              <div class="form-group">
+                <label>Target Administrative Municipality</label>
+                <select id="comp-authority" required>
+                  <option value="Raipur Municipal Corporation">Raipur Municipal Corporation (RMC)</option>
+                  <option value="Jagdalpur Municipal Council">Jagdalpur Municipal Council</option>
+                  <option value="Bilaspur Municipal Corporation">Bilaspur Municipal Corporation</option>
+                  <option value="Durg-Bhilai Municipal Corporation">Durg-Bhilai Municipal Corporation</option>
+                  <option value="Chhattisgarh State Rural Panchayat Board">Chhattisgarh State Rural Panchayat Board</option>
+                </select>
+              </div>
+            </div>
+            
+            <div>
+              <div class="form-group">
+                <label>Exact Location / Landmark</label>
+                <input type="text" id="comp-location" required placeholder="E.g., Sector 2, opposite Raipur Central Jail">
+              </div>
+              <div class="form-group">
+                <label>Spotting Date & Time</label>
+                <input type="datetime-local" id="comp-time" required value="2026-06-14T13:55">
+              </div>
+              <div class="form-group">
+                <label>Hygiene Concern Description</label>
+                <textarea id="comp-desc" required placeholder="E.g., Large plastic waste dump and open sewer clogging..." style="min-height: 80px; resize: vertical;"></textarea>
+              </div>
+            </div>
+            
+            <div style="grid-column: 1 / -1; display: flex; gap: 15px; margin-top: 10px;">
+              <button type="button" onclick="goBackToPhotos()" class="btn-action" style="background: #4b5563; flex: 1;">&larr; Back to Photo Uploads</button>
+              <button type="submit" class="btn-action sec" style="flex: 2;">Lodge Official Swachh Complaint &rarr;</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- STEP 3 VIEW: SUCCESS RECEIPT -->
+        <div id="step-success-container" style="display: none; text-align: center; border: 2px dashed #10b981; padding: 40px 20px; border-radius: 20px;">
+          <h2 style="color: #10b981; font-family: var(--font-display); margin: 15px 0 10px;">Complaint Logged Successfully!</h2>
+          <p style="color: var(--text-primary); font-size: 1.05rem; margin-bottom: 25px;" id="success-points-feedback"></p>
+          
+          <!-- SMS Simulation -->
+          <div style="max-width: 500px; margin: 0 auto 30px; background: #0c1222; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 20px; text-align: left; font-family: monospace; position: relative;">
+            <span style="position: absolute; top: -10px; left: 20px; background: #138808; color: white; font-size: 0.75rem; font-weight: bold; padding: 2px 8px; border-radius: 6px;">OFFICIAL GOVT SWACHH SMS</span>
+            <p style="color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; margin-top: 5px;" id="sms-text-container"></p>
+          </div>
+          
+          <button onclick="restartSwachhFlow()" class="btn-action" style="padding: 12px 24px;">Log Another Complaint</button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- TAB 3: ADMIN ACCESS & ACTION DESK -->
+    <div id="view-admin" class="glass-card" style="display: none;">
+      
+      <!-- Admin Login -->
+      <div id="admin-login-view" style="max-width: 400px; margin: 20px auto; text-align: center;">
+        <h2 style="font-family: var(--font-display); margin-bottom: 10px; color: var(--text-primary);">Owner Admin Portal</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 25px;">
+          Authorized municipality credentials are required to update cleanliness states.
+        </p>
+
+        <form onsubmit="handleAdminLogin(event)" style="text-align: left;">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="admin-user" required placeholder="Enter Username">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="admin-pass" required placeholder="Enter Password" autocomplete="new-password">
+          </div>
+          <div id="admin-login-error" style="color: #ef4444; font-size: 0.85rem; margin-bottom: 15px; font-weight: bold; display: none;">
+            Invalid administrator credentials.
+          </div>
+          <button type="submit" class="btn-action" style="width: 100%;">Access Admin Panel &rarr;</button>
+        </form>
+      </div>
+
+      <!-- Admin Actions View -->
+      <div id="admin-dashboard-view" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-glass); padding-bottom: 15px; margin-bottom: 25px;">
+          <div>
+            <h2 style="margin: 0; font-family: var(--font-display); color: var(--text-primary);">Grievance Management Desk</h2>
+            <p style="margin: 5px 0 0 0; color: var(--text-secondary); font-size: 0.9rem;">Review submitted locations, inspect photo proofs, and log cleaning dispatch dates.</p>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button onclick="resetSwachhDatabase()" class="btn-action" style="background: linear-gradient(135deg, #e11d48, #be123c); border: 1px solid rgba(255,255,255,0.15); padding: 8px 16px; font-size: 0.9rem; border-radius: 8px;">Reset Database Data</button>
+            <button onclick="logoutAdmin()" class="btn-action" style="background: #ef4444; padding: 8px 16px; font-size: 0.9rem;">Lock Panel</button>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="complaints-table">
+            <thead>
+              <tr>
+                <th>Ref ID</th>
+                <th>Citizen Details</th>
+                <th>Municipality / Landmark</th>
+                <th>Description</th>
+                <th>Photos</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-complaints-tbody">
+              <!-- Dynamically populated complaints rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Fullscreen Photo Modal -->
+  <div id="fullscreen-photo-modal" class="photo-modal" onclick="closeFullscreenPhoto()">
+    <img id="photo-modal-img" class="photo-modal-content" src="" alt="Proof View">
+  </div>
+
+  <footer class="main-footer">
+    <p>&copy; 2025 Swachh Bharat Integrated Grievance Portal. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // --- FIREBASE CONFIGURATION (Included via ../js/auth-helper.js) ---
+    let database;
+    let useFirebase = false;
+
+    // Try initializing firebase
+    if (typeof firebase !== 'undefined' && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+      try {
+        if (firebase.apps.length === 0) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        database = firebase.database();
+        useFirebase = true;
+        console.log("Firebase Database Initialized successfully!");
+      } catch (err) {
+        console.error("Firebase init failed, fallback to local storage:", err);
+      }
+    }
+
+    // --- MOCK DATABASE (localStorage based fallback with storage event listeners for reactive updates) ---
+    const mockDb = {
+      ref: function(path) {
+        return {
+          on: function(event, callback) {
+            const syncHandler = () => {
+              const data = JSON.parse(localStorage.getItem('swachh_db_' + path) || '[]');
+               // Seed defaults disabled to prevent fake complaints data
+
+              callback({
+                forEach: (cb) => {
+                  data.forEach(item => cb({ key: item.id, val: () => item }));
+                }
+              });
+            };
+            window.addEventListener('storage', syncHandler);
+            window.addEventListener('localDbUpdate', syncHandler);
+            syncHandler();
+          },
+          push: function(obj) {
+            const list = JSON.parse(localStorage.getItem('swachh_db_' + path) || '[]');
+            const newId = "COMP-" + Math.floor(100000 + Math.random() * 900000);
+            const newItem = { id: newId, ...obj };
+            list.push(newItem);
+            localStorage.setItem('swachh_db_' + path, JSON.stringify(list));
+            window.dispatchEvent(new Event('localDbUpdate'));
+            return { key: newId };
+          },
+          child: function(childId) {
+            return {
+              update: function(updateObj) {
+                const list = JSON.parse(localStorage.getItem('swachh_db_' + path) || '[]');
+                const idx = list.findIndex(item => item.id === childId);
+                if (idx !== -1) {
+                  list[idx] = { ...list[idx], ...updateObj };
+                  localStorage.setItem('swachh_db_' + path, JSON.stringify(list));
+                  window.dispatchEvent(new Event('localDbUpdate'));
+                }
+              }
+            };
+          }
+        };
+      }
+    };
+
+    let fallbackMode = false;
+    function triggerFallback(path) {
+      if (fallbackMode) return;
+      console.warn("Firebase operation failed or rules denied. Switching to local-only database for path " + path);
+      fallbackMode = true;
+      try {
+        if (useFirebase) {
+          database.ref(path).off('value');
+        }
+      } catch(e) {
+        console.error("Failed to turn off Firebase listener:", e);
+      }
+    }
+
+    const dbWrapper = {
+      ref: function(path) {
+        const storageKey = (path === 'sos' || path === 'users') ? 'owner_db_' + path : 'swachh_db_' + path;
+        return {
+          on: function(event, callback) {
+            // 1. Always bind UI listener to local storage first (Local-First)
+            mockDb.ref(path).on(event, callback);
+
+            // 2. If Firebase is active, listen to Firebase and sync to local storage
+            if (useFirebase && !fallbackMode) {
+              database.ref(path).on(event, (snapshot) => {
+                if (fallbackMode) return;
+                try {
+                  const firebaseList = [];
+                  snapshot.forEach(child => {
+                    firebaseList.push({ id: child.key, ...child.val() });
+                  });
+                  // Sync to local storage only if data changed
+                  const currentLocal = localStorage.getItem(storageKey);
+                  if (JSON.stringify(firebaseList) !== currentLocal) {
+                    localStorage.setItem(storageKey, JSON.stringify(firebaseList));
+                    window.dispatchEvent(new Event('localDbUpdate'));
+                  }
+                } catch(e) {
+                  console.error("Local sync from Firebase failed:", e);
+                }
+              }, (err) => {
+                console.warn("Firebase read failed, using local database only:", err);
+                fallbackMode = true;
+              });
+            }
+          },
+          push: function(obj) {
+            let key = "COMP-" + Math.floor(100000 + Math.random() * 900000);
+            if (path === 'sos') key = "SOS-" + Math.floor(100 + Math.random() * 900);
+            
+            const doLocalPush = (itemKey) => {
+              try {
+                const list = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                if (!list.some(item => item.id === itemKey)) {
+                  const newObj = { id: itemKey, ...obj };
+                  list.push(newObj);
+                  localStorage.setItem(storageKey, JSON.stringify(list));
+                  window.dispatchEvent(new Event('localDbUpdate'));
+                }
+              } catch(e) {
+                console.error("Local write failed:", e);
+              }
+            };
+
+            // 1. Write to local storage first (instant UI update)
+            doLocalPush(key);
+
+            // 2. Write to Firebase in background
+            if (useFirebase && !fallbackMode) {
+              try {
+                const newRef = database.ref(path).push();
+                const firebaseKey = newRef.key;
+                // Update local storage item key to match Firebase key for future updates!
+                try {
+                  const list = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                  const idx = list.findIndex(item => item.id === key);
+                  if (idx !== -1) {
+                    list[idx].id = firebaseKey;
+                    localStorage.setItem(storageKey, JSON.stringify(list));
+                    window.dispatchEvent(new Event('localDbUpdate'));
+                  }
+                  key = firebaseKey;
+                } catch(e) {}
+
+                newRef.set(obj).catch(err => {
+                  console.warn("Firebase write failed, reverting to local-only:", err);
+                  triggerFallback(path);
+                  doLocalPush(key);
+                });
+              } catch(err) {
+                console.warn("Firebase push failed:", err);
+                triggerFallback(path);
+              }
+            }
+
+            return { key: key };
+          },
+          child: function(childId) {
+            return {
+              update: function(updateObj) {
+                const doLocalUpdate = () => {
+                  try {
+                    const list = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                    const idx = list.findIndex(item => (item.id === childId || item.ref === childId));
+                    if (idx !== -1) {
+                      list[idx] = { ...list[idx], ...updateObj };
+                      localStorage.setItem(storageKey, JSON.stringify(list));
+                      window.dispatchEvent(new Event('localDbUpdate'));
+                    }
+                  } catch(e) {
+                    console.error("Local update failed:", e);
+                  }
+                };
+
+                // 1. Write to local storage first (instant UI update)
+                doLocalUpdate();
+
+                // 2. Write to Firebase in background
+                if (useFirebase && !fallbackMode) {
+                  database.ref(path).child(childId).update(updateObj).catch(err => {
+                    console.warn("Firebase child update failed, fallback to local:", err);
+                    triggerFallback(path);
+                    doLocalUpdate(); // Re-apply local update since Firebase revert might have overwritten it
+                  });
+                }
+              }
+            };
+          }
+        };
+      }
+    };
+
+    const activeDb = dbWrapper;
+
+    // --- APPLICATION VARIABLES ---
+    let citizenPhotos = [];
+    let activeCameraStream = null;
+
+    // Chart references
+    let chartLocationsObj = null;
+    let chartStatusObj = null;
+    let chartTimelineObj = null;
+
+    // --- TAB CONTROLLER ---
+    function switchMainTab(tabName) {
+      document.getElementById('btn-tab-dashboard').classList.remove('active');
+      document.getElementById('btn-tab-report').classList.remove('active');
+      document.getElementById('btn-tab-admin').classList.remove('active');
+
+      document.getElementById('view-dashboard').style.display = 'none';
+      document.getElementById('view-report').style.display = 'none';
+      document.getElementById('view-admin').style.display = 'none';
+
+      if (tabName === 'dashboard') {
+        document.getElementById('btn-tab-dashboard').classList.add('active');
+        document.getElementById('view-dashboard').style.display = 'block';
+        loadRealtimeAnalytics();
+      } else if (tabName === 'report') {
+        document.getElementById('btn-tab-report').classList.add('active');
+        document.getElementById('view-report').style.display = 'block';
+        // Check citizen auth
+        if (localStorage.getItem('swachh_user_auth')) {
+          showCitizenSubView('swachh-dashboard-view');
+        } else {
+          showCitizenSubView('swachh-login-view');
+        }
+      } else if (tabName === 'admin') {
+        document.getElementById('btn-tab-admin').classList.add('active');
+        document.getElementById('view-admin').style.display = 'block';
+        if (localStorage.getItem('swachh_admin_auth')) {
+          document.getElementById('admin-login-view').style.display = 'none';
+          document.getElementById('admin-dashboard-view').style.display = 'block';
+          loadAdminDesk();
+        } else {
+          document.getElementById('admin-login-view').style.display = 'block';
+          document.getElementById('admin-dashboard-view').style.display = 'none';
+        }
+      }
+    }
+
+    function showCitizenSubView(viewId) {
+      document.getElementById('swachh-login-view').style.display = 'none';
+      document.getElementById('swachh-loading-view').style.display = 'none';
+      document.getElementById('swachh-dashboard-view').style.display = 'none';
+      
+      document.getElementById(viewId).style.display = 'block';
+    }
+
+    // --- CITIZEN AUTHENTICATION ENGINE ---
+    let citAuthAction = 'signin';
+
+    function setCitAuthAction(action) {
+      citAuthAction = action;
+      const nameGroup = document.getElementById('cit-name-group');
+      const submitBtn = document.getElementById('btn-cit-auth-submit');
+      const errorDiv = document.getElementById('login-error');
+      errorDiv.style.display = 'none';
+
+      document.getElementById('cit-tab-signin').classList.remove('active');
+      document.getElementById('cit-tab-signup').classList.remove('active');
+
+      if (action === 'signin') {
+        document.getElementById('cit-tab-signin').classList.add('active');
+        nameGroup.style.display = 'none';
+        submitBtn.innerText = 'Sign In & Enter';
+      } else {
+        document.getElementById('cit-tab-signup').classList.add('active');
+        nameGroup.style.display = 'block';
+        submitBtn.innerText = 'Register Account';
+      }
+    }
+
+    function handleCitAuthSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('cit-name').value;
+      const email = document.getElementById('cit-email').value;
+      const password = document.getElementById('cit-pin').value;
+      const errorDiv = document.getElementById('login-error');
+      errorDiv.style.display = 'none';
+
+      showCitizenSubView('swachh-loading-view');
+
+      if (citAuthAction === 'signup') {
+        AppAuth.signup(email, password, name || "Citizen Explorer", "tourist")
+          .then(() => {
+            showCitizenSubView('swachh-dashboard-view');
+            renderPhotosGrid();
+          })
+          .catch((err) => {
+            showCitizenSubView('swachh-login-view');
+            errorDiv.innerText = err.message;
+            errorDiv.style.display = 'block';
+          });
+      } else {
+        AppAuth.login(email, password)
+          .then(() => {
+            showCitizenSubView('swachh-dashboard-view');
+            renderPhotosGrid();
+          })
+          .catch((err) => {
+            showCitizenSubView('swachh-login-view');
+            errorDiv.innerText = err.message;
+            errorDiv.style.display = 'block';
+          });
+      }
+    }
+
+    function logoutSwachh() {
+      AppAuth.logout().then(() => {
+        stopCamera();
+        restartSwachhFlow();
+        showCitizenSubView('swachh-login-view');
+      });
+    }
+
+    function runLoadingScreens(steps, callback) {
+      let currentStep = 0;
+      const header = document.getElementById('loading-header');
+      const status = document.getElementById('loading-status');
+      
+      function runNext() {
+        if (currentStep >= steps.length) {
+          callback();
+          return;
+        }
+        header.innerText = steps[currentStep].title;
+        status.innerText = steps[currentStep].status;
+        currentStep++;
+        setTimeout(runNext, 700);
+      }
+      runNext();
+    }
+
+    // --- CAMERA ENGINE (getUserMedia) ---
+    async function startCamera() {
+      const container = document.getElementById('camera-viewport-card');
+      const video = document.getElementById('camera-stream');
+      container.style.display = 'flex';
+
+      try {
+        if (activeCameraStream) {
+          stopCamera();
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        activeCameraStream = stream;
+        video.srcObject = stream;
+      } catch (err) {
+        alert("Camera access denied or unavailable. Please use the 'Upload File Photo' option.");
+        container.style.display = 'none';
+        console.error("Camera access error:", err);
+      }
+    }
+
+    function stopCamera() {
+      const container = document.getElementById('camera-viewport-card');
+      const video = document.getElementById('camera-stream');
+      if (activeCameraStream) {
+        activeCameraStream.getTracks().forEach(track => track.stop());
+        activeCameraStream = null;
+      }
+      if (video) {
+        video.srcObject = null;
+      }
+      container.style.display = 'none';
+    }
+
+    function captureWebcamPhoto() {
+      if (citizenPhotos.length >= 5) {
+        alert("Maximum 5 photos allowed.");
+        stopCamera();
+        return;
+      }
+
+      const video = document.getElementById('camera-stream');
+      const canvas = document.createElement('canvas');
+      
+      // Calculate capture dimensions matching stream aspect ratio
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+
+      const ctx = canvas.getContext('2d');
+      // Mirror the draw if using mirrored element
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const base64Img = canvas.toDataURL('image/jpeg');
+      citizenPhotos.push(base64Img);
+      
+      renderPhotosGrid();
+      stopCamera();
+    }
+
+    function handleFileSelect(event) {
+      const files = event.target.files;
+      if (!files || files.length === 0) return;
+
+      if (citizenPhotos.length >= 5) {
+        alert("Maximum 5 photos allowed.");
+        return;
+      }
+
+      const file = files[0];
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        citizenPhotos.push(e.target.result);
+        renderPhotosGrid();
+      };
+      reader.readAsDataURL(file);
+      // reset input
+      event.target.value = '';
+    }
+
+    function deletePhoto(index) {
+      citizenPhotos.splice(index, 1);
+      renderPhotosGrid();
+    }
+
+    function renderPhotosGrid() {
+      const container = document.getElementById('photo-grid-container');
+      container.innerHTML = '';
+
+      citizenPhotos.forEach((imgSrc, idx) => {
+        const card = document.createElement('div');
+        card.className = 'photo-card';
+        card.innerHTML = `
+          <img src="${imgSrc}" alt="Citizen capture ${idx+1}">
+          <button onclick="deletePhoto(${idx})" class="delete-btn">&times;</button>
+        `;
+        container.appendChild(card);
+      });
+
+      // Update next button state
+      const nextBtn = document.getElementById('btn-next-step');
+      if (citizenPhotos.length >= 1) {
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.disabled = true;
+      }
+    }
+
+    function goToFormStep() {
+      document.getElementById('step-photos-container').style.display = 'none';
+      showCitizenSubView('swachh-loading-view');
+      runLoadingScreens([
+        { title: "Opening Complaint Desk...", status: "Loading regional forms..." },
+        { title: "Fetching Geo-Coordinates...", status: "Syncing GPS location satellites..." }
+      ], () => {
+        showCitizenSubView('swachh-dashboard-view');
+        document.getElementById('step-form-container').style.display = 'block';
+      });
+    }
+
+    function goBackToPhotos() {
+      document.getElementById('step-form-container').style.display = 'none';
+      document.getElementById('step-photos-container').style.display = 'block';
+    }
+
+    // --- SUBMIT GRIEVANCE TO FIREBASE / LOCAL STORAGE ---
+    function submitComplaint(event) {
+      event.preventDefault();
+      
+      const compName = document.getElementById('comp-name').value;
+      const compPhone = document.getElementById('comp-phone').value;
+      const compAuth = document.getElementById('comp-authority').value;
+      const compLoc = document.getElementById('comp-location').value;
+      const compTimeStr = document.getElementById('comp-time').value.replace('T', ' ');
+      const compDesc = document.getElementById('comp-desc').value;
+
+      document.getElementById('step-form-container').style.display = 'none';
+      showCitizenSubView('swachh-loading-view');
+
+      runLoadingScreens([
+        { title: "Transmitting photo proofs...", status: "Uploading image binaries to secure cloud..." },
+        { title: "Registering Swachh docket...", status: "Saving records and generating Reference ID..." }
+      ], () => {
+        showCitizenSubView('swachh-dashboard-view');
+
+        const newComplaint = {
+          name: compName,
+          phone: compPhone,
+          authority: compAuth,
+          location: compLoc,
+          time: compTimeStr,
+          desc: compDesc,
+          photos: citizenPhotos,
+          status: "Dirty" // default state
+        };
+
+        // push to database
+        const result = activeDb.ref('complaints').push(newComplaint);
+        const refId = result.key;
+
+        // Award star rewards points locally
+        const currentPoints = parseInt(localStorage.getItem('cg_star_prizes') || '0');
+        const newPoints = currentPoints + 100;
+        localStorage.setItem('cg_star_prizes', newPoints);
+
+        document.getElementById('success-points-feedback').innerHTML = `
+          Grievance successfully registered with ${compAuth} under Reference ID ${refId}.<br><br>
+          <span style="color:#fbbf24; font-weight:bold; font-size:1.15rem;">+1 Star Awarded (+100 Star Points added to your Member Portal!)</span>
+        `;
+        
+        document.getElementById('sms-text-container').innerText = `Govt of CG Swachh Bharat: Dear ${compName}, your complaint regarding waste at ${compLoc} has been registered under Case ID: ${refId}. Sanitization teams will be dispatched within 24 hours. Thank you for making India clean!`;
+
+        document.getElementById('step-success-container').style.display = 'block';
+      });
+    }
+
+    function restartSwachhFlow() {
+      citizenPhotos = [];
+      document.getElementById('comp-desc').value = '';
+      document.getElementById('comp-location').value = '';
+      renderPhotosGrid();
+
+      document.getElementById('step-success-container').style.display = 'none';
+      document.getElementById('step-form-container').style.display = 'none';
+      document.getElementById('step-photos-container').style.display = 'block';
+    }
+
+    // --- OWNER ADMIN PORTAL LOGIN & ACTIONS ---
+    function handleAdminLogin(event) {
+      event.preventDefault();
+      const user = document.getElementById('admin-user').value;
+      const pass = document.getElementById('admin-pass').value;
+      const errorDiv = document.getElementById('admin-login-error');
+
+      if (user === 'admin' && pass === 'admin123') {
+        errorDiv.style.display = 'none';
+        localStorage.setItem('swachh_admin_auth', 'true');
+        document.getElementById('admin-login-view').style.display = 'none';
+        document.getElementById('admin-dashboard-view').style.display = 'block';
+        loadAdminDesk();
+      } else {
+        errorDiv.style.display = 'block';
+      }
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem('swachh_admin_auth');
+      document.getElementById('admin-dashboard-view').style.display = 'none';
+      document.getElementById('admin-login-view').style.display = 'block';
+    }
+
+    function loadAdminDesk() {
+      const tbody = document.getElementById('admin-complaints-tbody');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Retrieving citizen reports...</td></tr>';
+
+      activeDb.ref('complaints').on('value', (snapshot) => {
+        tbody.innerHTML = '';
+        let count = 0;
+
+        snapshot.forEach((childSnap) => {
+          const comp = childSnap.val();
+          const compId = childSnap.key;
+          count++;
+
+          const tr = document.createElement('tr');
+          
+          // Render photo thumbnails
+          let photoHtml = '<span style="color:var(--text-muted); font-size:0.8rem;">No Photo</span>';
+          if (comp.photos && comp.photos.length > 0) {
+            photoHtml = comp.photos.map((src) => `
+              <img src="${src}" class="admin-photo-thumb" onclick="openFullscreenPhoto('${src}')">
+            `).join(' ');
+          }
+
+          // Action column
+          let actionHtml = '';
+          if (comp.status === 'Dirty') {
+            actionHtml = `<button class="btn-action sec" style="padding:6px 12px; font-size:0.8rem;" onclick="resolveComplaint('${compId}')">Resolve & Clear Spot</button>`;
+          } else {
+            actionHtml = `<span style="color:var(--text-muted); font-size:0.85rem;">Resolved on ${comp.resolutionDate || 'N/A'}</span>`;
+          }
+
+          tr.innerHTML = `
+            <td><code>${compId}</code></td>
+            <td><strong>${comp.name}</strong><br><span style="color:var(--text-secondary); font-size:0.8rem;">${comp.phone}</span></td>
+            <td><strong>${comp.authority}</strong><br><span style="color:var(--text-secondary); font-size:0.8rem;">${comp.location}</span></td>
+            <td style="font-size:0.85rem; max-width:200px;">${comp.desc}</td>
+            <td><div style="display:flex; gap:5px;">${photoHtml}</div></td>
+            <td><span class="status-badge ${comp.status.toLowerCase()}">${comp.status}</span></td>
+            <td>${actionHtml}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        if (count === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No citizen complaints recorded in this division.</td></tr>';
+        }
+      });
+    }
+
+    function resolveComplaint(compId) {
+      const currentDate = new Date().toISOString().split('T')[0];
+      const updateObj = {
+        status: "Cleaned",
+        resolutionDate: currentDate
+      };
+      activeDb.ref('complaints').child(compId).update(updateObj);
+    }
+
+    // --- PHOTO INSPECT MODAL ---
+    function openFullscreenPhoto(src) {
+      const modal = document.getElementById('fullscreen-photo-modal');
+      const img = document.getElementById('photo-modal-img');
+      img.src = src;
+      modal.style.display = 'flex';
+    }
+
+    function closeFullscreenPhoto() {
+      document.getElementById('fullscreen-photo-modal').style.display = 'none';
+    }
+
+    // --- ANALYTICS DASHBOARD ENGINE ---
+    function loadRealtimeAnalytics() {
+      activeDb.ref('complaints').on('value', (snapshot) => {
+        let total = 0;
+        let cleaned = 0;
+        const authoritiesMap = {};
+        const timelineMap = {};
+        const uniqueParticipants = new Set();
+
+        snapshot.forEach((childSnap) => {
+          const comp = childSnap.val();
+          total++;
+          uniqueParticipants.add(comp.phone);
+          
+          if (comp.status === 'Cleaned') {
+            cleaned++;
+            if (comp.resolutionDate) {
+              timelineMap[comp.resolutionDate] = (timelineMap[comp.resolutionDate] || 0) + 1;
+            }
+          }
+
+          // Count by municipality
+          authoritiesMap[comp.authority] = (authoritiesMap[comp.authority] || 0) + 1;
+        });
+
+        // Update stat counters
+        document.getElementById('stat-total-complaints').innerText = total;
+        document.getElementById('stat-total-participants').innerText = uniqueParticipants.size;
+        document.getElementById('stat-cleaned-spots').innerText = cleaned;
+        
+        const rate = total > 0 ? Math.round((cleaned / total) * 100) : 0;
+        document.getElementById('stat-resolution-rate').innerText = rate + '%';
+
+        // Prepare charts datasets
+        const authLabels = Object.keys(authoritiesMap);
+        const authData = Object.values(authoritiesMap);
+
+        // Update or render Charts
+        renderLocationChart(authLabels, authData);
+        renderStatusChart(cleaned, total - cleaned);
+        renderTimelineChart(timelineMap);
+      });
+    }
+
+    // --- CHART CREATORS ---
+    // --- CHART CREATORS ---
+    function renderLocationChart(labels, data) {
+      if (typeof Chart === 'undefined') {
+        const container = document.getElementById('chart-locations').parentElement;
+        container.innerHTML = `<h4 style="margin: 0 0 10px; color: var(--text-primary); font-size: 0.9rem; text-transform: uppercase;">Complaints by Municipality</h4>
+        <div style="display:flex; flex-direction:column; gap:8px; overflow-y:auto; height:220px; padding:10px 0;">
+          ${labels.map((l, idx) => `
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:4px;">
+                <span>${l}</span>
+                <strong>${data[idx]}</strong>
+              </div>
+              <div style="background:rgba(255,255,255,0.05); height:8px; border-radius:4px; overflow:hidden;">
+                <div style="background:var(--primary-gradient); width:${Math.min(100, (data[idx]/10)*100)}%; height:100%;"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+        return;
+      }
+      const ctx = document.getElementById('chart-locations').getContext('2d');
+      if (chartLocationsObj) {
+        chartLocationsObj.destroy();
+      }
+      chartLocationsObj = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels.map(l => l.replace(' Corporation', '').replace(' Council', '')),
+          datasets: [{
+            label: 'Complaints Registered',
+            data: data,
+            backgroundColor: '#ff9933',
+            borderColor: '#ff7b00',
+            borderWidth: 1,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderStatusChart(cleaned, dirty) {
+      if (typeof Chart === 'undefined') {
+        const container = document.getElementById('chart-status').parentElement;
+        const total = cleaned + dirty;
+        const cleanPct = total > 0 ? Math.round((cleaned / total) * 100) : 0;
+        const dirtyPct = total > 0 ? Math.round((dirty / total) * 100) : 0;
+        container.innerHTML = `<h4 style="margin: 0 0 10px; color: var(--text-primary); font-size: 0.9rem; text-transform: uppercase;">Spot Status</h4>
+        <div style="display:flex; flex-direction:column; gap:20px; justify-content:center; height:200px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:5px;">
+              <span style="color:#34d399;">● Cleaned Spots</span>
+              <strong>${cleaned} (${cleanPct}%)</strong>
+            </div>
+            <div style="background:rgba(255,255,255,0.05); height:12px; border-radius:6px; overflow:hidden;">
+              <div style="background:var(--secondary-gradient); width:${cleanPct}%; height:100%;"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:5px;">
+              <span style="color:#f87171;">● Dirty / Active Spots</span>
+              <strong>${dirty} (${dirtyPct}%)</strong>
+            </div>
+            <div style="background:rgba(255,255,255,0.05); height:12px; border-radius:6px; overflow:hidden;">
+              <div style="background:linear-gradient(135deg, #ef4444, #b91c1c); width:${dirtyPct}%; height:100%;"></div>
+            </div>
+          </div>
+        </div>`;
+        return;
+      }
+      const ctx = document.getElementById('chart-status').getContext('2d');
+      if (chartStatusObj) {
+        chartStatusObj.destroy();
+      }
+      chartStatusObj = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Cleaned Spots', 'Dirty / Active Spot'],
+          datasets: [{
+            data: [cleaned, dirty],
+            backgroundColor: ['#138808', '#ef4444'],
+            borderColor: 'rgba(0,0,0,0.5)',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: '#f8fafc', font: { family: 'Inter' } },
+              position: 'bottom'
+            }
+          }
+        }
+      });
+    }
+
+    function renderTimelineChart(timelineMap) {
+      if (typeof Chart === 'undefined') {
+        const container = document.getElementById('chart-timeline').parentElement;
+        const sortedDates = Object.keys(timelineMap).sort();
+        container.innerHTML = `<h3 style="font-family: var(--font-display); color: var(--text-primary); margin-bottom: 15px;">Recent Resolved Works Timeline</h3>
+        <div style="display:flex; flex-direction:column; gap:8px; overflow-y:auto; height:180px;">
+          ${sortedDates.length === 0 ? '<p style="color:var(--text-muted); font-size:0.9rem; text-align:center; padding-top:40px;">No resolved timeline records.</p>' : 
+            sortedDates.map(date => `
+              <div style="display:flex; justify-content:space-between; font-size:0.85rem; padding:6px 0; border-bottom:1px solid var(--border-glass);">
+                <span style="color:var(--accent-blue); font-weight:bold;">${date}</span>
+                <span>Resolved: <strong>${timelineMap[date]} Spot(s)</strong></span>
+              </div>
+            `).join('')}
+        </div>`;
+        return;
+      }
+      const ctx = document.getElementById('chart-timeline').getContext('2d');
+      if (chartTimelineObj) {
+        chartTimelineObj.destroy();
+      }
+
+      // Sort dates
+      const sortedDates = Object.keys(timelineMap).sort();
+      const sortedData = sortedDates.map(date => timelineMap[date]);
+
+      // Fallback if no timeline entries yet
+      const labels = sortedDates.length > 0 ? sortedDates : ['No Work Logged'];
+      const data = sortedData.length > 0 ? sortedData : [0];
+
+      chartTimelineObj = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Cleaned Locations',
+            data: data,
+            borderColor: '#00f0ff',
+            backgroundColor: 'rgba(0, 240, 255, 0.05)',
+            fill: true,
+            tension: 0.3,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function resetSwachhDatabase() {
+      const passcode = prompt("Enter the verification passcode to reset database data:");
+      if (passcode !== 'owner123') {
+        alert("Invalid passcode. Reset action denied.");
+        return;
+      }
+      if (confirm("Are you sure you want to reset all Swachh Bharat database and local data? This will clear all registered complaints.")) {
+        if (typeof firebase !== 'undefined' && firebase.apps.length > 0) {
+          firebase.database().ref('complaints').set(null).then(() => {
+            console.log("Firebase complaints cleared.");
+          }).catch(err => {
+            console.error("Firebase Swachh reset error:", err);
+          });
+        }
+        localStorage.removeItem('swachh_db_complaints');
+        localStorage.removeItem('swachh_admin_auth');
+        localStorage.removeItem('swachh_user_auth');
+        alert("Swachh Grievances database has been reset successfully!");
+        window.location.reload();
+      }
+    }
+
+    // Initialize Page
+    window.addEventListener('DOMContentLoaded', () => {
+      loadRealtimeAnalytics();
+      AppAuth.onAuthStateChanged((user, dbProfile) => {
+        if (user) {
+          localStorage.setItem('swachh_user_auth', 'true');
+          showCitizenSubView('swachh-dashboard-view');
+        } else {
+          localStorage.removeItem('swachh_user_auth');
+          showCitizenSubView('swachh-login-view');
+        }
+      });
+    });
+  </script>
+  <script src="../js/theme-toggle.js"></script>
+</body>
+</html>

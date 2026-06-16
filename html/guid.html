@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guide & Map Tracker - Bharat Guide Helper</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    :root {
+      --primary: #ff9933;
+      --secondary: #138808;
+      --accent: #00ffff;
+      --glass: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-hover: rgba(255, 255, 255, 0.12);
+    }
+
+    body.light-theme {
+      --glass: rgba(15, 23, 42, 0.04);
+      --glass-border: rgba(15, 23, 42, 0.08);
+      --glass-hover: rgba(15, 23, 42, 0.12);
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 30px;
+      margin-bottom: 50px;
+    }
+
+    @media (max-width: 992px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Map Panel */
+    .map-container {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      height: 600px;
+      transition: var(--transition-smooth);
+    }
+
+    body.light-theme .map-container {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    #map {
+      flex-grow: 1;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.15);
+      z-index: 10;
+    }
+
+    body.light-theme #map {
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    /* Right Details Panel */
+    .details-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .place-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 25px;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition-smooth);
+    }
+
+    body.light-theme .place-card {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .place-card h2 {
+      margin-top: 0;
+      color: var(--accent-blue);
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 10px;
+      font-family: var(--font-display);
+    }
+
+    .place-desc {
+      line-height: 1.6;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .btn-track {
+      background: linear-gradient(135deg, #00ffff, #0284c7);
+      color: #0f172a;
+      border: none;
+      padding: 12px 24px;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 1rem;
+      transition: var(--transition-smooth);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-track:hover:not(:disabled) {
+      transform: scale(1.02);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+    }
+
+    .btn-track:disabled {
+      background: #4b5563;
+      color: #9ca3af;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .instructions-list {
+      padding-left: 20px;
+      margin: 10px 0 0 0;
+    }
+
+    .instructions-list li {
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .info-item {
+      background: rgba(0, 0, 0, 0.2);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    body.light-theme .info-item {
+      background: rgba(15, 23, 42, 0.03);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .info-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+
+    .info-val {
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: var(--text-primary);
+    }
+
+    /* List of places buttons */
+    .places-selector-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .selector-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      padding: 12px 15px;
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-weight: bold;
+      transition: var(--transition-smooth);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-primary);
+    }
+
+    body.light-theme .selector-item {
+      background: rgba(15, 23, 42, 0.02);
+    }
+
+    .selector-item:hover, .selector-item.active {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-blue);
+      padding-left: 20px;
+    }
+
+    .selector-item.active::after {
+      content: '📍';
+    }
+
+    .dest-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .dest-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dest-list li:last-child {
+      border-bottom: none;
+    }
+
+    .dest-list a {
+      color: var(--text-primary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition-smooth);
+    }
+
+    .dest-list a:hover {
+      color: var(--accent-blue);
+      padding-left: 5px;
+    }
+
+    .sub-dest-list {
+      list-style: none;
+      padding-left: 15px;
+      margin-top: 5px;
+      border-left: 2px solid rgba(0, 240, 255, 0.2);
+    }
+
+    .sub-dest-list li {
+      padding: 4px 0;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="main-header">
+    <h1 class="brand-title">TOURIST MAPS & GUIDES</h1>
+    <p class="brand-subtitle">Navigate historical landmarks and regional attractions</p>
+    
+    <nav class="main-nav">
+      <a href="../index.html">Home</a>
+      <a href="guid.html">Guide & Map</a>
+      <a href="booking.html">Bookings</a>
+      <a href="fitness.html">Fitness Pass</a>
+      <a href="swachh.html">Swachh Bharat</a>
+    </nav>
+  </header>
+
+  <div class="content-wrapper">
+
+    <!-- Live GPS Route Tracker Section -->
+    <div style="text-align:center; margin-bottom: 30px;">
+      <h2 style="font-family:var(--font-display); font-size: 2rem; color: var(--accent-blue);">Indian Hidden Gems - GPS Route Tracker</h2>
+      <p style="color:var(--text-secondary); max-width:600px; margin:8px auto 0;">Explore unexplored locations across India. Select a hidden gem below, specify your start point, and launch the tracking simulation.</p>
+    </div>
+
+    <div class="main-layout">
+      <!-- Left Column: Map + Detail Card -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="map-container">
+          <div id="map"></div>
+        </div>
+        
+        <!-- Detail Card -->
+        <div class="place-card" id="detail-card">
+          <h2 id="place-title" style="font-size:1.4rem;">Chitrakote Waterfalls</h2>
+          <p class="place-desc" id="place-description" style="margin: 10px 0 15px;">Loading place details...</p>
+          
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">State</div>
+              <div class="info-val" id="place-state">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Altitude</div>
+              <div class="info-val" id="place-alt">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Best Visit</div>
+              <div class="info-val" id="place-visit">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Nearest Hub</div>
+              <div class="info-val" id="place-hub">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panels -->
+      <div class="details-sidebar">
+        <!-- GPS Route Planner -->
+        <div class="place-card">
+          <h3 style="margin-top:0; color:var(--text-primary); display:flex; align-items:center; gap:8px; font-family:var(--font-display); font-size:1.2rem; margin-bottom:15px;">
+            <span>🧭</span> GPS Route Planner
+          </h3>
+          
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.2); padding:10px 15px; border-radius:12px;">
+            <span style="font-size:0.85rem; font-weight:600; color:#fbbf24; display:flex; align-items:center; gap:5px;">⭐ Star Prizes:</span>
+            <span style="font-size:0.9rem; font-weight:bold; color:var(--text-primary);" id="star-points-val">0 Points</span>
+          </div>
+          
+          <div class="form-group" style="margin-bottom:15px; display:flex; flex-direction:column; gap:8px;">
+            <label style="color:var(--text-secondary); font-weight:bold; font-size:0.85rem;">🚩 Kaha se jana hai (Start Point):</label>
+            <select id="route-start" style="background:rgba(15, 23, 42, 0.4); border:1px solid var(--border-glass); padding:10px; border-radius:8px; color:var(--text-primary); outline:none; font-family:var(--font-primary);" onchange="updateRoutePlanning()">
+              <option value="raipur">🛫 Raipur Swami Vivekananda Airport</option>
+              <option value="jagdalpur" selected>🚊 Jagdalpur Railway Station</option>
+              <option value="ambikapur">🚌 Ambikapur Bus Terminal</option>
+              <option value="bilaspur">🚊 Bilaspur SECR Junction</option>
+              <option value="delhi">🛫 Delhi IGI Airport (DEL)</option>
+              <option value="mumbai">🛫 Mumbai Chhatrapati Shivaji Airport (BOM)</option>
+              <option value="bengaluru">🛫 Bengaluru Kempegowda Airport (BLR)</option>
+              <option value="kolkata">🛫 Kolkata Subhash Chandra Airport (CCU)</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:15px; display:flex; flex-direction:column; gap:8px;">
+            <label style="color:var(--text-secondary); font-weight:bold; font-size:0.85rem;">📍 Kaha pe jana hai (Destination):</label>
+            <select id="route-end" style="background:rgba(15, 23, 42, 0.4); border:1px solid var(--border-glass); padding:10px; border-radius:8px; color:var(--text-primary); outline:none; font-family:var(--font-primary);" onchange="updateRoutePlanningDropdown()">
+              <option value="chitrakote">🌊 Chitrakote Waterfalls (Bastar)</option>
+              <option value="mainpat">🏔️ Mainpat Hills (Surguja)</option>
+              <option value="kutumsar">🦇 Kutumsar Caves (Kanger Valley)</option>
+              <option value="sirpur">🕌 Sirpur Archaeological Ruins</option>
+              <option value="kailash">🏔️ Kailash Caves (Netanar)</option>
+              <option value="tajmahal">🕌 Taj Mahal (Agra, UP)</option>
+              <option value="hawamahal">🕌 Hawa Mahal (Jaipur, RJ)</option>
+              <option value="gateway">🏛️ Gateway of India (Mumbai, MH)</option>
+              <option value="mysorepalace">🏛️ Mysore Palace (Karnataka)</option>
+              <option value="victoria">🏛️ Victoria Memorial (Kolkata, WB)</option>
+            </select>
+          </div>
+
+          <button class="btn-track" id="btn-track" onclick="startTracking()" style="margin-top:15px; width:100%;">
+            <span>🚀</span> Start Route Tracking
+          </button>
+
+          <div style="display:flex; gap:10px; margin-top:12px;">
+            <button onclick="triggerSOS()" class="btn-track" style="background:#ef4444; color:white; font-size:0.85rem; padding:10px; flex:1; border-radius:8px;">
+              🚨 SOS Emergency
+            </button>
+            <button onclick="reportAccident()" class="btn-track" style="background:#f59e0b; color:white; font-size:0.85rem; padding:10px; flex:1; border-radius:8px;">
+              ⚠️ Report Incident
+            </button>
+          </div>
+          <div id="safety-alert-msg" style="margin-top:12px; font-size:0.85rem; text-align:center; font-weight:bold; display:none; padding:8px; border-radius:8px;"></div>
+
+          <div style="margin-top:20px;">
+            <h4 style="margin: 0 0 8px 0; font-size:0.9rem; color:var(--accent-blue); font-family:var(--font-display);">Trek Trail Stages:</h4>
+            <ol class="instructions-list" id="route-steps" style="padding-left:20px; font-size:0.85rem; color:var(--text-secondary); line-height:1.6;">
+              <!-- Steps generated dynamically -->
+            </ol>
+          </div>
+        </div>
+
+        <!-- List of places Selector -->
+        <div class="place-card">
+          <h3 style="margin-top:0; color:var(--text-primary); font-family:var(--font-display); font-size:1.2rem; margin-bottom:15px;">Select Hidden Place</h3>
+          <div class="places-selector-list" id="places-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popular Sights & Destinations Section -->
+    <h2 style="font-family:var(--font-display); font-size:1.8rem; margin:50px 0 25px; text-align:center;">Popular Sights & Destinations</h2>
+    
+    <div class="grid-container">
+      <!-- Card 1: Chhattisgarh -->
+      <div class="card-item">
+        <h3 class="card-title">🏔️ Chhattisgarh Hub</h3>
+        <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:10px;">CENTRAL DECCAN HIGHLANDS</p>
+        <a href="https://www.google.com/maps/place/Chhattisgarh/" target="_blank" style="font-weight:bold; color:var(--accent-blue); text-decoration:none;">View State Map &rarr;</a>
+        
+        <ul class="sub-dest-list" style="margin-top:15px;">
+          <li>🔗 <a href="https://www.google.com/maps/place/Tirathgarh+Waterfall/" target="_blank">Tirathgarh Waterfalls</a></li>
+          <li>🔗 <a href="https://www.google.com/maps/place/Ghatarani+Waterfall/" target="_blank">Ghatarani Waterfalls</a></li>
+          <li>🔗 <a href="https://www.google.com/maps/place/Bhoramdev+Temple/" target="_blank">Bhoramdev Ancient Temple</a></li>
+          <li>🔗 <a href="https://www.google.com/maps/place/Ratanpur+Fort/" target="_blank">Ratanpur Historical Fort</a></li>
+          <li>🔗 <a href="https://www.google.com/maps/place/Nandan+Van+Zoo/" target="_blank">Nandan Van Zoo & Park</a></li>
+        </ul>
+      </div>
+
+      <!-- Card 2: Rajasthan Mount Abu -->
+      <div class="card-item">
+        <h3 class="card-title">❄️ Mount Abu Hub</h3>
+        <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:10px;">RAJASTHAN ARVALLI HILLS</p>
+        <a href="https://www.google.com/maps/place/Mount+Abu,+Rajasthan+307501/" target="_blank" style="font-weight:bold; color:var(--accent-blue); text-decoration:none;">View Region Map &rarr;</a>
+        
+        <ul class="sub-dest-list" style="margin-top:15px;">
+          <li>🔗 <a href="https://www.google.com/maps/place/Sunset+Point+%28Mount+Abu%29/" target="_blank">Sunset Point Observatory</a></li>
+          <li>🔗 <a href="https://www.google.com/maps/place/Guru+Shikhar+Mount+Abu/" target="_blank">Guru Shikhar Peak</a></li>
+          <li>🔗 <a href="https://www.google.com/maps/place/Delwada+Temple/" target="_blank">Delwada Marble Temple</a></li>
+          <li>🔗 <a href="https://www.google.com/maps/place/Mount+Abu+View+Point/" target="_blank">Abu Peak View Point</a></li>
+        </ul>
+      </div>
+
+      <!-- Card 3: Royal Palaces & Landmarks -->
+      <div class="card-item" style="grid-column: 1 / -1;">
+        <h3 class="card-title">🏛️ Historic Palaces & Indian Monuments</h3>
+        <p style="color:var(--text-secondary); font-size:0.95rem; margin-bottom:15px;">Locate pre-linked maps to see architectural history, heritage status, and satellite pictures.</p>
+        
+        <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px;">
+          <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:10px; border:1px solid var(--border-glass);">
+            🕌 <a href="https://www.google.com/maps/place/India+Gate/" target="_blank" style="color:white; text-decoration:none; font-weight:600;">India Gate (Delhi)</a>
+          </div>
+          <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:10px; border:1px solid var(--border-glass);">
+            🕌 <a href="https://www.google.com/maps/place/Hawa+Mahal/" target="_blank" style="color:white; text-decoration:none; font-weight:600;">Hawa Mahal (Jaipur)</a>
+          </div>
+          <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:10px; border:1px solid var(--border-glass);">
+            🕌 <a href="https://www.google.com/maps/place/Mysore+Palace/" target="_blank" style="color:white; text-decoration:none; font-weight:600;">Mysore Palace (Karnataka)</a>
+          </div>
+          <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:10px; border:1px solid var(--border-glass);">
+            🕌 <a href="https://www.google.com/maps/place/Udaipur,+Rajasthan/" target="_blank" style="color:white; text-decoration:none; font-weight:600;">Udaipur City Palace</a>
+          </div>
+          <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:10px; border:1px solid var(--border-glass);">
+            🕌 <a href="https://www.google.com/maps/place/Umaid+Bhawan+Palace,+Jodhpur/" target="_blank" style="color:white; text-decoration:none; font-weight:600;">Umaid Bhawan (Jodhpur)</a>
+          </div>
+          <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:10px; border:1px solid var(--border-glass);">
+            🕌 <a href="https://www.google.com/maps/place/Falaknuma,+Hyderabad,+Telangana/" target="_blank" style="color:white; text-decoration:none; font-weight:600;">Falaknuma (Hyderabad)</a>
+          </div>
+          <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:10px; border:1px solid var(--border-glass);">
+            🕌 <a href="https://www.google.com/maps/place/Jai+Vilas+Palace/" target="_blank" style="color:white; text-decoration:none; font-weight:600;">Jai Vilas (Gwalior)</a>
+          </div>
+          <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:10px; border:1px solid var(--border-glass);">
+            🕌 <a href="https://www.google.com/maps/place/Laxmi+Vilas+Palace/" target="_blank" style="color:white; text-decoration:none; font-weight:600;">Laxmi Vilas (Vadodara)</a>
+          </div>
+          <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:10px; border:1px solid var(--border-glass);">
+            🕌 <a href="https://www.google.com/maps/place/Rambagh+Palace,+Jaipur/" target="_blank" style="color:white; text-decoration:none; font-weight:600;">Rambagh Palace (Jaipur)</a>
+          </div>
+          <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:10px; border:1px solid var(--border-glass);">
+            🕌 <a href="https://www.google.com/maps/place/Marble+Palace,+Raja+Katra,+Machuabazar,+Kolkata,+West+Bengal+700007/" target="_blank" style="color:white; text-decoration:none; font-weight:600;">Marble Palace (Kolkata)</a>
+          </div>
+          <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:10px; border:1px solid var(--border-glass);">
+            🕌 <a href="https://www.google.com/maps/place/Hazarduari,+Murshidabad,+West+Bengal+742149/" target="_blank" style="color:white; text-decoration:none; font-weight:600;">Hazarduari Palace (Bengal)</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="main-footer">
+    <p>&copy; 2025 Shoubhik Bhattacharya | Premium Indian Tourism Platform. All rights reserved.</p>
+  </footer>
+
+  <!-- Google Maps API -->
+  <script src="https://maps.googleapis.com/maps/api/js?v=weekly&callback=initMap" async defer></script>
+
+  <script>
+    // Starting Hubs Coordinates map
+    const startHubs = {
+      raipur: { name: "Raipur Swami Vivekananda Airport", lat: 21.1805, lng: 81.7387 },
+      jagdalpur: { name: "Jagdalpur Railway Station", lat: 19.0768, lng: 82.0134 },
+      ambikapur: { name: "Ambikapur Bus Terminal", lat: 23.1167, lng: 83.1894 },
+      bilaspur: { name: "Bilaspur SECR Junction", lat: 22.0744, lng: 82.1408 },
+      delhi: { name: "Delhi IGI Airport (DEL)", lat: 28.5562, lng: 77.1000 },
+      mumbai: { name: "Mumbai Chhatrapati Shivaji Airport (BOM)", lat: 19.0896, lng: 72.8656 },
+      bengaluru: { name: "Bengaluru Kempegowda Airport (BLR)", lat: 13.1986, lng: 77.7066 },
+      kolkata: { name: "Kolkata Subhash Chandra Airport (CCU)", lat: 22.6547, lng: 88.4467 }
+    };
+
+    // Hidden Places Database
+    const hiddenPlaces = [
+      {
+        id: "chitrakote",
+        name: "Chitrakote Waterfalls",
+        state: "Chhattisgarh",
+        alt: "340m (1,115 ft)",
+        visit: "July - October (Monsoon peak)",
+        hub: "Jagdalpur Railway Station / Swami Vivekananda Airport Raipur",
+        desc: "Often referred to as the 'Niagara Falls of India', Chitrakote is a majestic horseshoe waterfall on the Indravati river in Bastar district. The spray and thunderous roar in monsoon is a breathtaking sight.",
+        coords: { lat: 19.2008, lng: 81.7250 },
+        startCoords: { lat: 19.0800, lng: 82.0200 },
+        pathPoints: [
+          { lat: 19.0800, lng: 82.0200 }, // Jagdalpur
+          { lat: 19.1200, lng: 81.8500 }, // Tokapal junction
+          { lat: 19.2008, lng: 81.7250 }  // Chitrakote
+        ],
+        steps: [
+          "Depart from Jagdalpur Transit Hub towards Bastar reserves.",
+          "Drive past local tribal craft centers and dense forests.",
+          "Arrive at the spectacular gorge edge and view the thundering Chitrakote falls."
+        ]
+      },
+      {
+        id: "mainpat",
+        name: "Mainpat Hills",
+        state: "Chhattisgarh",
+        alt: "1,099m (3,605 ft)",
+        visit: "October - March",
+        hub: "Ambikapur Railway Junction / Raipur Airport",
+        desc: "Known as the 'Shimla of Chhattisgarh', Mainpat is a serene green plateau inhabited by Tibetan reform refugees. Highlights include the Dhakpo Shedupling Monastery and the gravity-defying bouncy swamps of Tiger Point.",
+        coords: { lat: 22.8250, lng: 83.2840 },
+        startCoords: { lat: 23.1200, lng: 83.2000 },
+        pathPoints: [
+          { lat: 23.1200, lng: 83.2000 }, // Ambikapur
+          { lat: 22.9500, lng: 83.2400 }, // Darima
+          { lat: 22.8250, lng: 83.2840 }  // Mainpat
+        ],
+        steps: [
+          "Start the climb from Ambikapur terminal.",
+          "Ascend the winding, mist-covered mountain valleys.",
+          "Reach the high pine plateau and the peaceful Tibetan settlements."
+        ]
+      },
+      {
+        id: "kutumsar",
+        name: "Kutumsar limestone Caves",
+        state: "Chhattisgarh",
+        alt: "320m (1,050 ft)",
+        visit: "November - May (Closed in monsoon)",
+        hub: "Jagdalpur Station / Raipur Airport",
+        desc: "Located deep inside Kanger Valley National Park, Kutumsar is a subterranean limestone cavern filled with stalactites, stalagmites, and home to blind cave-fish species.",
+        coords: { lat: 18.8741, lng: 81.8767 },
+        startCoords: { lat: 19.0800, lng: 82.0200 },
+        pathPoints: [
+          { lat: 19.0800, lng: 82.0200 }, // Jagdalpur
+          { lat: 18.9600, lng: 81.9200 }, // Kanger Valley Gate
+          { lat: 18.8741, lng: 81.8767 }  // Kutumsar Caves
+        ],
+        steps: [
+          "Depart Jagdalpur and check in at the Kanger National Park gate.",
+          "Drive through dense, protected Sal tree forests.",
+          "Descend the narrow steel staircases into the subterranean cave network."
+        ]
+      },
+      {
+        id: "sirpur",
+        name: "Sirpur Archaeological Site",
+        state: "Chhattisgarh",
+        alt: "260m (850 ft)",
+        visit: "September - March",
+        hub: "Raipur Swami Vivekananda Airport / Mahasamund Station",
+        desc: "An ancient historical city on the banks of Mahanadi, Sirpur was a major center of Buddhist and Hindu learning. Highlights include the 7th-century brick Laxman Temple and Buddhist monasteries.",
+        coords: { lat: 21.3418, lng: 82.1794 },
+        startCoords: { lat: 21.2514, lng: 81.6296 },
+        pathPoints: [
+          { lat: 21.2514, lng: 81.6296 }, // Raipur
+          { lat: 21.2100, lng: 81.9500 }, // Arang
+          { lat: 21.3418, lng: 82.1794 }  // Sirpur
+        ],
+        steps: [
+          "Leave Raipur and drive east along National Highway 53.",
+          "Cross the Mahanadi river bridge onto rural farm tracks.",
+          "Arrive at the beautiful Laxman brick temple excavation mounds."
+        ]
+      },
+      {
+        id: "kailash",
+        name: "Kailash Cave",
+        state: "Chhattisgarh",
+        alt: "330m (1,080 ft)",
+        visit: "November - April",
+        hub: "Jagdalpur Terminal",
+        desc: "A stunning underground cave situated on a small hillock near Kutumsar. Known for a massive stalagmite formation shaped like a Shiva Lingam, producing musical echoes when tapped.",
+        coords: { lat: 18.9100, lng: 81.9400 },
+        startCoords: { lat: 19.0800, lng: 82.0200 },
+        pathPoints: [
+          { lat: 19.0800, lng: 82.0200 }, // Jagdalpur
+          { lat: 18.9500, lng: 81.9700 }, // Netanar junction
+          { lat: 18.9100, lng: 81.9400 }  // Kailash Caves
+        ],
+        steps: [
+          "Depart from Jagdalpur heading deep into Bastar district forests.",
+          "Hike up the rocky forest trail along the Kanger river banks.",
+          "Climb the limestone hill stairs to enter Kailash Caves."
+        ]
+      },
+      {
+        id: "tajmahal",
+        name: "Taj Mahal",
+        state: "Uttar Pradesh",
+        alt: "170m (558 ft)",
+        visit: "October - March",
+        hub: "Agra Cantt Railway Station / Delhi Airport",
+        desc: "One of the Seven Wonders of the World, this exquisite white marble mausoleum was built by Mughal Emperor Shah Jahan for his beloved wife Mumtaz Mahal.",
+        coords: { lat: 27.1751, lng: 78.0421 },
+        startCoords: { lat: 28.5562, lng: 77.1000 },
+        pathPoints: [
+          { lat: 28.5562, lng: 77.1000 }, // Delhi Airport
+          { lat: 27.5650, lng: 77.6850 }, // Mathura Highway
+          { lat: 27.1751, lng: 78.0421 }  // Taj Mahal
+        ],
+        steps: [
+          "Depart from Delhi Airport heading south on the Yamuna Expressway.",
+          "Drive through the scenic plains of Uttar Pradesh to Agra.",
+          "Pass through the historic sandstone gates to stand before the Taj Mahal."
+        ]
+      },
+      {
+        id: "hawamahal",
+        name: "Hawa Mahal",
+        state: "Rajasthan",
+        alt: "431m (1,414 ft)",
+        visit: "October - March",
+        hub: "Jaipur Junction / Sanganer Airport",
+        desc: "The honeycomb-facaded 'Palace of Winds' features 953 micro-windows (jharokhas), designed to let royal ladies observe street festivals without being seen.",
+        coords: { lat: 26.9239, lng: 75.8267 },
+        startCoords: { lat: 26.9200, lng: 75.8000 },
+        pathPoints: [
+          { lat: 26.9200, lng: 75.8000 },
+          { lat: 26.9239, lng: 75.8267 }
+        ],
+        steps: [
+          "Arrive in Jaipur, the Pink City of Rajasthan.",
+          "Stroll along the historic city bazaar roads.",
+          "Look up at the multi-layered pink sandstone facade of Hawa Mahal."
+        ]
+      },
+      {
+        id: "gateway",
+        name: "Gateway of India",
+        state: "Maharashtra",
+        alt: "0m (Sea level)",
+        visit: "October - March",
+        hub: "Mumbai CSMT / Mumbai Airport",
+        desc: "An imposing arch monument built in the early 20th century in Mumbai to commemorate the arrival of King George V and Queen Mary.",
+        coords: { lat: 18.9220, lng: 72.8347 },
+        startCoords: { lat: 19.0896, lng: 72.8656 },
+        pathPoints: [
+          { lat: 19.0896, lng: 72.8656 },
+          { lat: 18.9220, lng: 72.8347 }
+        ],
+        steps: [
+          "Travel from Mumbai International Airport to the southern tip of Colaba.",
+          "Walk through the historic waterfront park area.",
+          "Stand before the majestic Indo-Saracenic stone archway facing the sea."
+        ]
+      },
+      {
+        id: "mysorepalace",
+        name: "Mysore Palace",
+        state: "Karnataka",
+        alt: "770m (2,526 ft)",
+        visit: "October - March",
+        hub: "Mysuru Junction / Bengaluru Airport",
+        desc: "The official palace and residence of the Wadiyar dynasty, Mysore Palace is a masterpiece of Indo-Saracenic design and glows brilliantly on Sunday evenings.",
+        coords: { lat: 12.3052, lng: 76.6552 },
+        startCoords: { lat: 13.1986, lng: 77.7066 },
+        pathPoints: [
+          { lat: 13.1986, lng: 77.7066 }, // Bengaluru
+          { lat: 12.5200, lng: 76.8800 }, // Mandya
+          { lat: 12.3052, lng: 76.6552 }  // Mysuru
+        ],
+        steps: [
+          "Depart Bengaluru Airport heading south-west on the Expressway.",
+          "Enter the cultural city of Mysuru.",
+          "Explore the rich durbar halls, royal thrones, and golden pillars."
+        ]
+      },
+      {
+        id: "victoria",
+        name: "Victoria Memorial",
+        state: "West Bengal",
+        alt: "9m (30 ft)",
+        visit: "October - March",
+        hub: "Howrah Junction / Kolkata Airport",
+        desc: "A massive white Makrana marble monument in Kolkata, surrounded by vast gardens and reflecting pools, serving as a premium museum.",
+        coords: { lat: 22.5448, lng: 88.3426 },
+        startCoords: { lat: 22.6547, lng: 88.4467 },
+        pathPoints: [
+          { lat: 22.6547, lng: 88.4467 },
+          { lat: 22.5448, lng: 88.3426 }
+        ],
+        steps: [
+          "Depart Kolkata Subhash Chandra Airport towards Central Maidan.",
+          "Walk along the manicured botanical lawns and reflecting lakes.",
+          "Enter the grand white dome gallery to view historical Indian paintings."
+        ]
+      }
+    ];
+
+    let map;
+    let currentPlace = hiddenPlaces[0];
+    let trackingMarker = null;
+    let trackPolyline = null;
+    let trackingInterval = null;
+    let googleMarkers = [];
+
+    // Dark Map Style matching theme
+    const darkMapStyles = [
+      { elementType: "geometry", stylers: [{ color: "#242f3e" }] },
+      { elementType: "labels.text.stroke", stylers: [{ color: "#242f3e" }] },
+      { elementType: "labels.text.fill", stylers: [{ color: "#746855" }] },
+      {
+        featureType: "administrative.locality",
+        elementType: "labels.text.fill",
+        stylers: [{ color: "#d59563" }]
+      },
+      {
+        featureType: "poi",
+        elementType: "labels.text.fill",
+        stylers: [{ color: "#d59563" }]
+      },
+      {
+        featureType: "poi.park",
+        elementType: "geometry",
+        stylers: [{ color: "#263c3f" }]
+      },
+      {
+        featureType: "poi.park",
+        elementType: "labels.text.fill",
+        stylers: [{ color: "#6b9a76" }]
+      },
+      {
+        featureType: "road",
+        elementType: "geometry",
+        stylers: [{ color: "#38414e" }]
+      },
+      {
+        featureType: "road",
+        elementType: "geometry.stroke",
+        stylers: [{ color: "#212a37" }]
+      },
+      {
+        featureType: "road",
+        elementType: "labels.text.fill",
+        stylers: [{ color: "#9ca3af" }]
+      },
+      {
+        featureType: "road.highway",
+        elementType: "geometry",
+        stylers: [{ color: "#746855" }]
+      },
+      {
+        featureType: "road.highway",
+        elementType: "geometry.stroke",
+        stylers: [{ color: "#1f2835" }]
+      },
+      {
+        featureType: "road.highway",
+        elementType: "labels.text.fill",
+        stylers: [{ color: "#f3f4f6" }]
+      },
+      {
+        featureType: "transit",
+        elementType: "geometry",
+        stylers: [{ color: "#2f3948" }]
+      },
+      {
+        featureType: "transit.station",
+        elementType: "labels.text.fill",
+        stylers: [{ color: "#d59563" }]
+      },
+      {
+        featureType: "water",
+        elementType: "geometry",
+        stylers: [{ color: "#17263c" }]
+      },
+      {
+        featureType: "water",
+        elementType: "labels.text.fill",
+        stylers: [{ color: "#515c6d" }]
+      },
+      {
+        featureType: "water",
+        elementType: "labels.text.stroke",
+        stylers: [{ color: "#17263c" }]
+      }
+    ];
+
+    // Initialize Google Map
+    window.initMap = function() {
+      map = new google.maps.Map(document.getElementById('map'), {
+        center: { lat: 21.2787, lng: 81.8661 },
+        zoom: 7,
+        styles: darkMapStyles,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false
+      });
+
+      // Render place items list
+      renderPlacesList();
+
+      // Render markers
+      hiddenPlaces.forEach(place => {
+        const marker = new google.maps.Marker({
+          position: place.coords,
+          map: map,
+          title: place.name,
+          icon: {
+            url: 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><path fill="%2300ffff" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/><circle cx="12" cy="9" r="3" fill="%23fff"/></svg>',
+            scaledSize: new google.maps.Size(32, 32),
+            anchor: new google.maps.Point(16, 32)
+          }
+        });
+
+        const infoWindow = new google.maps.InfoWindow({
+          content: `<div style="color:#1e293b; font-weight:bold; padding: 5px;">${place.name}</div><div style="color:#475569; font-size:0.85em; padding: 0 5px 5px;">${place.state}</div>`
+        });
+
+        marker.addListener('click', () => {
+          selectPlace(place.id);
+          infoWindow.open(map, marker);
+        });
+
+        googleMarkers.push({ id: place.id, marker, infoWindow });
+      });
+
+      // Select initial place
+      selectPlace(currentPlace.id);
+    };
+
+    function renderPlacesList() {
+      const container = document.getElementById('places-list');
+      container.innerHTML = hiddenPlaces.map(place => `
+        <button class="selector-item ${place.id === currentPlace.id ? 'active' : ''}" id="btn-${place.id}" onclick="selectPlace('${place.id}')">
+          <span>${place.name}</span>
+          <span style="font-size:0.8rem; font-weight:normal; opacity:0.7;">${place.state}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectPlace(id) {
+      // Clear tracking if active
+      stopTrackingSimulation();
+
+      currentPlace = hiddenPlaces.find(p => p.id === id);
+      if (!currentPlace) return;
+
+      // Update sidebar list styling
+      document.querySelectorAll('.selector-item').forEach(el => el.classList.remove('active'));
+      const activeBtn = document.getElementById(`btn-${id}`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      // Update route planner dropdown selection
+      const routeEndDropdown = document.getElementById('route-end');
+      if (routeEndDropdown) {
+        routeEndDropdown.value = id;
+      }
+
+      // Update Detail Card content
+      document.getElementById('place-title').innerText = currentPlace.name;
+      document.getElementById('place-description').innerText = currentPlace.desc;
+      document.getElementById('place-state').innerText = currentPlace.state;
+      document.getElementById('place-alt').innerText = currentPlace.alt;
+      document.getElementById('place-visit').innerText = currentPlace.visit;
+      document.getElementById('place-hub').innerText = currentPlace.hub;
+
+      // Populate steps
+      const stepsList = document.getElementById('route-steps');
+      stepsList.innerHTML = currentPlace.steps.map(step => `<li>${step}</li>`).join('');
+
+      // Pan/Zoom map to coordinates
+      if (map) {
+        map.panTo(currentPlace.coords);
+        map.setZoom(10);
+      }
+    }
+
+    // Triggered when destination dropdown changes
+    function updateRoutePlanningDropdown() {
+      const selectedDestId = document.getElementById('route-end').value;
+      selectPlace(selectedDestId);
+    }
+
+    // Triggered when start hub dropdown changes
+    function updateRoutePlanning() {
+      stopTrackingSimulation();
+      
+      const startKey = document.getElementById('route-start').value;
+      const startPoint = startHubs[startKey];
+      
+      if (map && startPoint) {
+        // Pan map temporarily to start hub to show origin
+        map.panTo(new google.maps.LatLng(startPoint.lat, startPoint.lng));
+        map.setZoom(8);
+      }
+    }
+
+    function stopTrackingSimulation() {
+      if (trackingInterval) {
+        clearInterval(trackingInterval);
+        trackingInterval = null;
+      }
+      if (trackingMarker) {
+        trackingMarker.setMap(null);
+        trackingMarker = null;
+      }
+      if (trackPolyline) {
+        trackPolyline.setMap(null);
+        trackPolyline = null;
+      }
+      const btn = document.getElementById('btn-track');
+      btn.disabled = false;
+      btn.innerHTML = "<span>🚀</span> Start Route Tracking";
+    }
+
+    function startTracking() {
+      stopTrackingSimulation();
+      
+      const btn = document.getElementById('btn-track');
+      btn.disabled = true;
+      btn.innerHTML = "<span>🚶‍♂️ Tracking...</span>";
+
+      // Dynamically calculate path points based on user's selections
+      const startKey = document.getElementById('route-start').value;
+      const startPoint = startHubs[startKey];
+      const destPoint = currentPlace.coords;
+
+      const points = [];
+      points.push(startPoint);
+      
+      // Calculate realistic intermediates
+      const latDiff = destPoint.lat - startPoint.lat;
+      const lngDiff = destPoint.lng - startPoint.lng;
+      
+      points.push({
+        lat: startPoint.lat + latDiff * 0.35 + 0.05, 
+        lng: startPoint.lng + lngDiff * 0.35 - 0.03
+      });
+      points.push({
+        lat: startPoint.lat + latDiff * 0.7 - 0.02, 
+        lng: startPoint.lng + lngDiff * 0.7 + 0.04
+      });
+      
+      points.push(destPoint);
+
+      // Populate dynamic steps based on selections
+      const startName = document.getElementById('route-start').options[document.getElementById('route-start').selectedIndex].text;
+      const stepsList = document.getElementById('route-steps');
+      stepsList.innerHTML = [
+        `Depart from starting hub: ${startName}.`,
+        `Navigate state highways towards ${currentPlace.name}.`,
+        `Traverse dense forest curves and local scenic checkpoints.`,
+        `Arrive safely at your final hidden destination: ${currentPlace.name}.`
+      ].map(step => `<li>${step}</li>`).join('');
+
+      // Draw Google Polyline path
+      trackPolyline = new google.maps.Polyline({
+        path: points,
+        geodesic: true,
+        strokeColor: '#ff9933',
+        strokeOpacity: 0.8,
+        strokeWeight: 5,
+        map: map
+      });
+
+      // Create Custom Google Maps Trekker Marker
+      trackingMarker = new google.maps.Marker({
+        position: points[0],
+        map: map,
+        icon: {
+          url: 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><text y="24" font-size="24">🥾</text></svg>',
+          scaledSize: new google.maps.Size(32, 32),
+          anchor: new google.maps.Point(16, 16)
+        }
+      });
+      
+      // Focus map viewport bounds on tracking polyline path
+      const bounds = new google.maps.LatLngBounds();
+      points.forEach(p => bounds.extend(p));
+      map.fitBounds(bounds);
+
+      let stepProgress = 0;
+      const totalSteps = points.length;
+
+      trackingInterval = setInterval(() => {
+        if (stepProgress >= totalSteps - 1) {
+          // Finished tracking
+          clearInterval(trackingInterval);
+          trackingInterval = null;
+          btn.innerHTML = "<span>🎉 Trail Reached!</span>";
+          
+          // Re-enable after 3 seconds
+          setTimeout(() => {
+            btn.disabled = false;
+            btn.innerHTML = "<span>🚀</span> Start Route Tracking";
+          }, 3000);
+
+          // Find matching destination marker to open info
+          const currentMarkerObj = googleMarkers.find(m => m.id === currentPlace.id);
+          if (currentMarkerObj) {
+            currentMarkerObj.infoWindow.setContent(`<div style="color:#1e293b; font-weight:bold; padding: 5px;">Welcome to ${currentPlace.name}!</div>`);
+            currentMarkerObj.infoWindow.open(map, currentMarkerObj.marker);
+          }
+          return;
+        }
+
+        // Animate marker along segment
+        stepProgress += 0.2; // Speed multiplier
+        const baseIndex = Math.floor(stepProgress);
+        const ratio = stepProgress - baseIndex;
+        
+        if (baseIndex < totalSteps - 1) {
+          const lat1 = points[baseIndex].lat;
+          const lon1 = points[baseIndex].lng;
+          const lat2 = points[baseIndex + 1].lat;
+          const lon2 = points[baseIndex + 1].lng;
+          
+          const currentLat = lat1 + (lat2 - lat1) * ratio;
+          const currentLon = lon1 + (lon2 - lon1) * ratio;
+          
+          trackingMarker.setPosition(new google.maps.LatLng(currentLat, currentLon));
+          
+          // Update details step list highlighting
+          const stepListElements = document.querySelectorAll('#route-steps li');
+          stepListElements.forEach((el, index) => {
+            if (index === baseIndex) {
+              el.style.color = '#00ffff';
+              el.style.fontWeight = 'bold';
+            } else {
+              el.style.color = 'var(--text-secondary)';
+              el.style.fontWeight = 'normal';
+            }
+          });
+        }
+      }, 100);
+    }
+    
+    // Update the reward balance in UI
+    function updateStarPoints() {
+      const points = localStorage.getItem('cg_star_prizes') || '0';
+      const pointsEl = document.getElementById('star-points-val');
+      if (pointsEl) {
+        pointsEl.innerText = `${points} Points`;
+      }
+    }
+
+    // Trigger SOS alert signal
+    function triggerSOS() {
+      const currentPoints = parseInt(localStorage.getItem('cg_star_prizes') || '0');
+      const newPoints = currentPoints + 100;
+      localStorage.setItem('cg_star_prizes', newPoints);
+      updateStarPoints();
+
+      // Show temporary alert banner
+      const alertMsg = document.getElementById('safety-alert-msg');
+      alertMsg.style.display = 'block';
+      alertMsg.style.background = 'rgba(239, 68, 68, 0.15)';
+      alertMsg.style.color = '#f87171';
+      alertMsg.style.border = '1px solid #ef4444';
+      alertMsg.innerHTML = '🚨 SOS Triggered! Emergency rescue dispatched to current coordinate. <strong>+100 Star Points Awarded!</strong>';
+
+      // Drop emergency marker at current simulated tracker position or destination
+      if (map) {
+        let alertPos = currentPlace.coords;
+        if (trackingMarker) {
+          alertPos = trackingMarker.getPosition();
+        }
+        const sosMarker = new google.maps.Marker({
+          position: alertPos,
+          map: map,
+          title: "🚨 SOS ACTIVE!",
+          icon: {
+            url: 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="%23ef4444" opacity="0.3"/><circle cx="12" cy="12" r="6" fill="%23ef4444"/><circle cx="12" cy="12" r="2" fill="%23fff"/></svg>',
+            scaledSize: new google.maps.Size(36, 36),
+            anchor: new google.maps.Point(18, 18)
+          }
+        });
+        
+        map.panTo(alertPos);
+      }
+
+      setTimeout(() => {
+        alertMsg.style.display = 'none';
+      }, 5000);
+    }
+
+    // Report local trail incidents
+    function reportAccident() {
+      const currentPoints = parseInt(localStorage.getItem('cg_star_prizes') || '0');
+      const newPoints = currentPoints + 50;
+      localStorage.setItem('cg_star_prizes', newPoints);
+      updateStarPoints();
+
+      // Show alert banner
+      const alertMsg = document.getElementById('safety-alert-msg');
+      alertMsg.style.display = 'block';
+      alertMsg.style.background = 'rgba(245, 158, 11, 0.15)';
+      alertMsg.style.color = '#fbbf24';
+      alertMsg.style.border = '1px solid #f59e0b';
+      alertMsg.innerHTML = '⚠️ Incident Report Received! Rescue / road patrol notified. <strong>+50 Star Points Awarded!</strong>';
+
+      // Drop warning marker at current simulated tracker position or destination
+      if (map) {
+        let alertPos = currentPlace.coords;
+        if (trackingMarker) {
+          alertPos = trackingMarker.getPosition();
+        }
+        const warningMarker = new google.maps.Marker({
+          position: alertPos,
+          map: map,
+          title: "⚠️ Trail Obstruction / Incident",
+          icon: {
+            url: 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm1 14h-2v-2h2v2zm0-4h-2V8h2v4z" fill="%23f59e0b"/></svg>',
+            scaledSize: new google.maps.Size(32, 32),
+            anchor: new google.maps.Point(16, 16)
+          }
+        });
+      }
+
+      setTimeout(() => {
+        alertMsg.style.display = 'none';
+      }, 5000);
+    }
+
+    // Initialize point display on load
+    window.addEventListener('DOMContentLoaded', updateStarPoints);
+  </script>
+  <script src="../js/theme-toggle.js"></script>
+</body>
+</html>

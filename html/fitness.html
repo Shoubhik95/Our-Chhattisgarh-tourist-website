@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🥾 Trekking Fitness Clearance Portal - Bharat Tourism</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    :root {
+      --primary: #ff9933;
+      --secondary: #138808;
+      --accent: #00ffff;
+      --glass: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-hover: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Steps Guide Styling */
+    .fit-steps-guide {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin: 25px auto 40px;
+      max-width: 1200px;
+      padding: 0 20px;
+    }
+
+    .fit-step {
+      background: var(--glass);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 20px 15px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .fit-step:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 240, 255, 0.1);
+    }
+
+    .fit-step-num {
+      width: 32px;
+      height: 32px;
+      background: var(--primary-gradient, linear-gradient(135deg, #ff9933 0%, #ff7b00 100%));
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      font-weight: bold;
+      font-size: 0.95em;
+    }
+
+    .fit-step-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 1em;
+      color: var(--accent-blue, #00f0ff);
+    }
+
+    .fit-step-text {
+      font-size: 0.85em;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 40px;
+    }
+
+    @media (max-width: 992px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Panel: Form */
+    .form-panel {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .section-title {
+      margin-top: 0;
+      color: #a78bfa;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 576px) {
+      .grid-2col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      font-weight: bold;
+      font-size: 0.9em;
+      color: #cbd5e1;
+    }
+
+    .form-group input,
+    .form-group select {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--glass-border);
+      padding: 12px;
+      border-radius: 8px;
+      color: white;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+    }
+
+    .checkbox-group {
+      margin-bottom: 25px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      color: #cbd5e1;
+    }
+
+    .checkbox-label input {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    /* Drag & Drop Upload Zone */
+    .upload-zone {
+      border: 2px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 25px;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--accent);
+      background: rgba(0, 255, 255, 0.05);
+    }
+
+    .upload-zone p {
+      margin: 10px 0 0 0;
+      color: #9ca3af;
+    }
+
+    /* Right Panel: Live Stats */
+    .stats-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .score-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    /* Score Gauge Circular */
+    .gauge-wrapper {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      margin: 20px auto;
+    }
+
+    .gauge-circle {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, #1e293b 80%, transparent 81%),
+        conic-gradient(#34d399 75%, rgba(255, 255, 255, 0.1) 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.4s ease;
+    }
+
+    .gauge-text {
+      font-size: 2.2em;
+      font-weight: bold;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+
+    .gauge-text span.pct {
+      font-size: 0.4em;
+      color: #9ca3af;
+      text-transform: uppercase;
+      font-weight: normal;
+      margin-top: 5px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 15px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.9em;
+      margin-top: 10px;
+    }
+
+    .status-clear {
+      background: rgba(52, 211, 153, 0.2);
+      color: #34d399;
+      border: 1px solid #34d399;
+    }
+
+    .status-warning {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fbbf24;
+      border: 1px solid #fbbf24;
+    }
+
+    .status-risk {
+      background: rgba(248, 113, 113, 0.2);
+      color: #f87171;
+      border: 1px solid #f87171;
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, #a78bfa, #7c3aed);
+      color: white;
+      border: none;
+      padding: 16px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 1.1em;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: 100%;
+    }
+
+    .submit-btn:hover {
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+      transform: translateY(-2px);
+    }
+
+    /* Trek Pass layout (Generated dynamically) */
+    .trek-pass-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(15px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .trek-pass-card {
+      background: linear-gradient(135deg, #1e1b4b, #311042);
+      border: 2px solid #8b5cf6;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 480px;
+      padding: 30px;
+      box-shadow: 0 10px 45px rgba(139, 92, 246, 0.3);
+      position: relative;
+      color: white;
+    }
+
+    .pass-stamp {
+      position: absolute;
+      top: 25px;
+      right: 25px;
+      border: 3px double #34d399;
+      color: #34d399;
+      font-weight: bold;
+      padding: 5px 12px;
+      border-radius: 8px;
+      transform: rotate(15deg);
+      text-transform: uppercase;
+      font-size: 0.9em;
+    }
+
+    .pass-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
+      padding: 10px 0;
+    }
+
+    .pass-label {
+      color: #9ca3af;
+      font-size: 0.85em;
+      text-transform: uppercase;
+    }
+
+    .pass-val {
+      font-weight: bold;
+      color: white;
+    }
+
+    /* Simulated Barcode */
+    .barcode-svg {
+      width: 100%;
+      height: 60px;
+      margin: 25px 0 10px;
+      background: white;
+      border-radius: 8px;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+
+    .btn-print {
+      background: #10b981;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      color: white;
+      width: 100%;
+      cursor: pointer;
+      font-size: 1.05em;
+      margin-top: 15px;
+      transition: all 0.3s;
+    }
+
+    .btn-print:hover {
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Print media style to only print the pass card */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      .trek-pass-modal,
+      .trek-pass-modal * {
+        visibility: visible;
+      }
+
+      .trek-pass-modal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: none;
+        backdrop-filter: none;
+        display: flex;
+        justify-content: center;
+      }
+
+      .btn-print,
+      .close-pass-btn {
+        display: none !important;
+      }
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      background-color: rgba(0, 0, 0, 0.4);
+      color: #9ca3af;
+      border-top: 1px solid var(--glass-border);
+      margin-top: 60px;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="main-header">
+    <h1 class="brand-title" style="background:none; -webkit-text-fill-color:initial; color:white;">SOUL OF BHARAT</h1>
+    <p class="brand-subtitle">Interactive Tourism & Discovery Portal</p>
+    <nav class="main-nav">
+      <a href="../index.html">Home</a>
+      <a href="guid.html">Guide & Map</a>
+      <a href="booking.html">Bookings</a>
+      <a href="fitness.html">Fitness Pass</a>
+      <a href="swachh.html">Swachh Bharat</a>
+    </nav>
+  </header>
+
+  <div style="text-align:center; padding: 20px 0 10px;">
+    <h2 style="font-family:var(--font-display); font-size: 2.2rem; color: var(--accent-blue);">Trekking Fitness Clearance Portal</h2>
+    <p style="color:var(--text-secondary); max-width:600px; margin:10px auto 0;">High-altitude destinations (Everest,
+      Kedarnath, Amarnath) require tourists to track and prove physical vitals. Calculate your safety score and download
+      your trekking permit pass.</p>
+  </div>
+
+  <!-- Step-by-Step Fitness Permit Guide -->
+  <div class="fit-steps-guide">
+    <div class="fit-step">
+      <div class="fit-step-num">1</div>
+      <div class="fit-step-title">Enter Identification</div>
+      <div class="fit-step-text">Fill in your name, age, select your trek destination, and enter your Govt ID.</div>
+    </div>
+    <div class="fit-step">
+      <div class="fit-step-num">2</div>
+      <div class="fit-step-title">Input Vitals</div>
+      <div class="fit-step-text">Type in your resting heart rate (BPM), blood pressure (Systolic), and SPO2 level.</div>
+    </div>
+    <div class="fit-step">
+      <div class="fit-step-num">3</div>
+      <div class="fit-step-title">Upload Certificates</div>
+      <div class="fit-step-text">Drag and drop your doctor's certificate, medical report, or GPX hiking activity file.
+      </div>
+    </div>
+    <div class="fit-step">
+      <div class="fit-step-num">4</div>
+      <div class="fit-step-title">Generate Pass</div>
+      <div class="fit-step-text">Check your real-time Clearance Score. If it's over 60, click the button to generate and
+        print your pass!</div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Left Form Panel -->
+    <div class="form-panel">
+      <form id="fitness-form" onsubmit="generatePass(event)">
+
+        <h2 class="section-title">1. Trekker Identification</h2>
+        <div class="grid-2col">
+          <div class="form-group">
+            <label for="trekker-name">Full Name (As in Passport/Aadhar)</label>
+            <input type="text" id="trekker-name" required placeholder="Shoubhik Bhattacharya">
+          </div>
+          <div class="form-group">
+            <label for="trekker-age">Age (Years)</label>
+            <input type="number" id="trekker-age" min="12" max="80" value="23" required
+              oninput="calculateFitnessScore()">
+          </div>
+        </div>
+
+        <div class="grid-2col">
+          <div class="form-group">
+            <label for="trek-district">Select District / Region</label>
+            <select id="trek-district" required onchange="populateDestinations(); calculateFitnessScore();">
+              <option value="bastar" selected>Bastar (Jagdalpur)</option>
+              <option value="surguja">Surguja (Ambikapur)</option>
+              <option value="kabirdham">Kabirdham (Kawardha)</option>
+              <option value="raipur">Raipur (Capital Region)</option>
+              <option value="bilaspur">Bilaspur Region</option>
+              <option value="dhamtari">Dhamtari Region</option>
+              <option value="gariaband">Gariaband Region</option>
+              <option value="kondagaon">Kondagaon (Craft Hub)</option>
+              <option value="kanker">Kanker Region</option>
+              <option value="mahasamund">Mahasamund (Sirpur Ruins)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="trek-destination">Select Destination Spot</label>
+            <select id="trek-destination" required onchange="calculateFitnessScore()">
+              <!-- Populated dynamically via JS -->
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="trekker-id">Govt ID Number (Aadhar/Passport)</label>
+          <input type="text" id="trekker-id" required placeholder="AXXX-XXXX-XXXX / Z-XXXXXX">
+        </div>
+
+        <h2 class="section-title">2. Physical Vitals Verification</h2>
+        <p style="font-size:0.85em; color:#9ca3af; margin:-10px 0 20px 0;">Enter accurate clinical records. Vitals
+          directly impact altitude sickness risks.</p>
+
+        <div class="grid-2col">
+          <div class="form-group">
+            <label for="vital-hr">Resting Heart Rate (BPM)</label>
+            <input type="number" id="vital-hr" min="40" max="150" value="72" required oninput="calculateFitnessScore()">
+          </div>
+          <div class="form-group">
+            <label for="vital-spo2">Oxygen Saturation Level / SPO2 (%)</label>
+            <input type="number" id="vital-spo2" min="70" max="100" value="98" required
+              oninput="calculateFitnessScore()">
+          </div>
+        </div>
+
+        <div class="grid-2col">
+          <div class="form-group">
+            <label for="vital-bp">Blood Pressure (Systolic e.g. 120)</label>
+            <input type="number" id="vital-bp" min="80" max="190" value="120" required
+              oninput="calculateFitnessScore()">
+          </div>
+          <div class="form-group">
+            <label for="activity-level">Activity & Aerobic Level</label>
+            <select id="activity-level" required onchange="calculateFitnessScore()">
+              <option value="high">High (Run/Gym 4+ days a week)</option>
+              <option value="mid" selected>Medium (Frequent walking/sports)</option>
+              <option value="low">Low (Sedentary / Light jogs)</option>
+            </select>
+          </div>
+        </div>
+
+        <h2 class="section-title">3. Medical Declarations</h2>
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="history-asthma" onchange="calculateFitnessScore()">
+            <span>I have asthma or chronic respiratory conditions (+10% Altitude Risk)</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="history-heart" onchange="calculateFitnessScore()">
+            <span>I have past history of hypertension / heart problems</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="history-altitude" onchange="calculateFitnessScore()">
+            <span>I have previously suffered from Acute Mountain Sickness (AMS)</span>
+          </label>
+        </div>
+
+        <h2 class="section-title"><span>📤</span> 4. Upload Fitness Logs / Doctors Certificate</h2>
+        <div class="upload-zone" id="drop-zone" onclick="triggerFileUpload()">
+          <span style="font-size:2.5em; color:var(--accent);">📂</span>
+          <p><strong>Drag & Drop Doctor's Certificate or GPX Fitness Track</strong></p>
+          <p style="font-size:0.8em;">Supports PDF, JPG, PNG or GPX (Activity Logs). Max 5MB</p>
+          <input type="file" id="file-uploader" style="display:none;" onchange="handleFileSelect(event)">
+          <div id="file-uploaded-status" style="margin-top:10px; color:#34d399; font-weight:bold;"></div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="btn-submit-form">Generate Trekking Permit Pass</button>
+      </form>
+    </div>
+
+    <!-- Right Live Stats / Dashboard Panel -->
+    <div class="stats-panel">
+
+      <!-- Live Score Board -->
+      <div class="score-card">
+        <h3 style="margin-top:0;">Real-time Clearance Score</h3>
+        <p style="color:#9ca3af; font-size:0.85em;">Scores update automatically based on your age, oxygen levels, and
+          cardiac rates.</p>
+
+        <div class="gauge-wrapper">
+          <div class="gauge-circle" id="score-gauge">
+            <div class="gauge-text">
+              <span id="score-num">95</span>
+              <span class="pct">Score</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="status-indicator" class="status-badge status-clear">FIT FOR TREKKING</div>
+
+        <p style="color:#cbd5e1; font-size:0.9em; margin-top:20px; line-height:1.5;" id="score-feedback">
+          Your vitals show excellent cardiorespiratory capacity. Oxygen saturation levels (SPO2) are safe for high
+          altitudes. Keep hydrated.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Trek Pass Modal (Populated dynamically) -->
+  <div class="trek-pass-modal" id="pass-modal">
+    <div class="trek-pass-card">
+      <button class="close-pass-btn"
+        style="position:absolute; top:15px; right:15px; background:none; border:none; color:white; font-size:1.5em; cursor:pointer;"
+        onclick="closePassModal()">&times;</button>
+      <div class="pass-stamp">APPROVED</div>
+
+      <div style="text-align:center; margin-bottom:20px;">
+        <h3 style="margin:0; color:var(--primary); text-transform:uppercase; font-size:1.2em;">Ministry of Tourism</h3>
+        <p style="margin:5px 0 0 0; font-size:0.8em; color:#a78bfa; font-weight:bold;">TREKKING FITNESS PERMIT PASS</p>
+      </div>
+
+      <div class="pass-row">
+        <span class="pass-label">Pass ID</span>
+        <span class="pass-val" id="pass-id">TRK-983201</span>
+      </div>
+      <div class="pass-row">
+        <span class="pass-label">Trekker Name</span>
+        <span class="pass-val" id="pass-name">Shoubhik Bhattacharya</span>
+      </div>
+      <div class="pass-row">
+        <span class="pass-label">Age / ID Verified</span>
+        <span class="pass-val" id="pass-age-id">23 / Verified</span>
+      </div>
+      <div class="pass-row">
+        <span class="pass-label">Trek Destination</span>
+        <span class="pass-val" id="pass-dest">Kedarnath Trek</span>
+      </div>
+      <div class="pass-row">
+        <span class="pass-label">Clearance Score</span>
+        <span class="pass-val" style="color:#34d399;" id="pass-score">95/100</span>
+      </div>
+      <div class="pass-row">
+        <span class="pass-label">Medical Status</span>
+        <span class="pass-val" id="pass-vitals">SPO2 98% | HR 72</span>
+      </div>
+
+      <!-- Simulated Barcode -->
+      <div class="barcode-svg" style="display:flex; align-items:center; justify-content:center;">
+        <!-- CSS drawn simple barcode structure -->
+        <div style="display:flex; justify-content:space-between; width:100%; height:100%; align-items:stretch;">
+          <div style="width:4px; background:#000;"></div>
+          <div style="width:2px; background:#000;"></div>
+          <div style="width:1px; background:#000;"></div>
+          <div style="width:3px; background:#000;"></div>
+          <div style="width:4px; background:#000;"></div>
+          <div style="width:2px; background:#000;"></div>
+          <div style="width:1px; background:#000;"></div>
+          <div style="width:3px; background:#000;"></div>
+          <div style="width:2px; background:#000;"></div>
+          <div style="width:4px; background:#000;"></div>
+          <div style="width:1px; background:#000;"></div>
+          <div style="width:2px; background:#000;"></div>
+          <div style="width:3px; background:#000;"></div>
+          <div style="width:1px; background:#000;"></div>
+          <div style="width:4px; background:#000;"></div>
+          <div style="width:2px; background:#000;"></div>
+          <div style="width:1px; background:#000;"></div>
+          <div style="width:3px; background:#000;"></div>
+          <div style="width:4px; background:#000;"></div>
+          <div style="width:2px; background:#000;"></div>
+          <div style="width:1px; background:#000;"></div>
+          <div style="width:3px; background:#000;"></div>
+          <div style="width:4px; background:#000;"></div>
+          <div style="width:2px; background:#000;"></div>
+        </div>
+      </div>
+      <div style="text-align:center; font-family:monospace; font-size:0.75em; color:#9ca3af; margin-bottom:15px;">
+        *SCAN PASSPORT / ID AT CHECKPOST*
+      </div>
+
+      <button class="btn-print" onclick="window.print()">🖨️ Print / Save PDF Pass</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Shoubhik Bhattacharya | Premium Indian Tourism Platform. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Live Fitness Score calculation
+    function calculateFitnessScore() {
+      const age = parseInt(document.getElementById('trekker-age').value) || 25;
+      const destination = document.getElementById('trek-destination').value;
+      const hr = parseInt(document.getElementById('vital-hr').value) || 72;
+      const spo2 = parseInt(document.getElementById('vital-spo2').value) || 98;
+      const bp = parseInt(document.getElementById('vital-bp').value) || 120;
+      const activity = document.getElementById('activity-level').value;
+
+      const hasAsthma = document.getElementById('history-asthma').checked;
+      const hasHeart = document.getElementById('history-heart').checked;
+      const hasAltitude = document.getElementById('history-altitude').checked;
+
+      let score = 100;
+
+      // 1. Oxygen level is extremely critical
+      if (spo2 >= 95) {
+        score -= 0;
+      } else if (spo2 >= 90) {
+        score -= 15;
+      } else if (spo2 >= 85) {
+        score -= 40;
+      } else {
+        score -= 60; // critical
+      }
+
+      // 2. Heart rate ranges
+      if (hr >= 60 && hr <= 80) {
+        score -= 0;
+      } else if ((hr >= 50 && hr < 60) || (hr > 80 && hr <= 95)) {
+        score -= 10;
+      } else {
+        score -= 25; // poor rest cardiac index
+      }
+
+      // 3. Blood pressure systolic
+      if (bp >= 110 && bp <= 130) {
+        score -= 0;
+      } else if ((bp >= 90 && bp < 110) || (bp > 130 && bp <= 145)) {
+        score -= 10;
+      } else {
+        score -= 25; // hypertension or low pressure
+      }
+
+      // 4. Age factor
+      if (age > 45) {
+        score -= (age - 45) * 0.5;
+      }
+
+      // 5. Activity level bonus/penalty
+      if (activity === 'high') {
+        score += 5;
+      } else if (activity === 'low') {
+        score -= 15;
+      }
+
+      // 6. Medical histories
+      if (hasAsthma) score -= 15;
+      if (hasHeart) score -= 25;
+      if (hasAltitude) score -= 10;
+
+      // Bound score between 0 and 100
+      score = Math.max(0, Math.min(100, Math.round(score)));
+
+      // Display score
+      document.getElementById('score-num').innerText = score;
+
+      // Update Gauge color ring
+      const gauge = document.getElementById('score-gauge');
+      const indicator = document.getElementById('status-indicator');
+      const feedback = document.getElementById('score-feedback');
+      const submitBtn = document.getElementById('btn-submit-form');
+
+      let color = "#34d399"; // Green
+      if (score >= 80) {
+        gauge.style.background = `radial-gradient(closest-side, #1e293b 80%, transparent 81%), conic-gradient(#34d399 ${score}%, rgba(255,255,255,0.1) 0)`;
+        indicator.className = "status-badge status-clear";
+        indicator.innerText = "FIT FOR TREKKING";
+        feedback.innerHTML = "Your vitals show excellent cardiorespiratory capacity. Oxygen saturation levels (SPO2) are safe for high altitudes. Keep hydrated.";
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = "1";
+      } else if (score >= 60) {
+        color = "#fbbf24"; // Yellow
+        gauge.style.background = `radial-gradient(closest-side, #1e293b 80%, transparent 81%), conic-gradient(#fbbf24 ${score}%, rgba(255,255,255,0.1) 0)`;
+        indicator.className = "status-badge status-warning";
+        indicator.innerText = "CAUTION ADVISED";
+        feedback.innerHTML = "Your clearance score is moderate. Ensure proper acclimatization periods. Seek a doctor's consultation if doing extreme peaks like Everest.";
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = "1";
+      } else {
+        color = "#f87171"; // Red
+        gauge.style.background = `radial-gradient(closest-side, #1e293b 80%, transparent 81%), conic-gradient(#f87171 ${score}%, rgba(255,255,255,0.1) 0)`;
+        indicator.className = "status-badge status-risk";
+        indicator.innerText = "TREK DENIED / HIGH RISK";
+        feedback.innerHTML = "<strong>Unsafe Vitals detected.</strong> Low SPO2, high resting heart rate or severe history prevents automatic clearance. High altitude causes fatal pulmonary edema.";
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = "0.5";
+      }
+    }
+
+    // Drag & Drop simulation
+    function triggerFileUpload() {
+      document.getElementById('file-uploader').click();
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (file) {
+        document.getElementById('file-uploaded-status').innerText = `✔️ Attached: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      }
+    }
+
+    // Drag events
+    const dropZone = document.getElementById('drop-zone');
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.style.borderColor = "var(--accent)";
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.style.borderColor = "rgba(255,255,255,0.2)";
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.style.borderColor = "rgba(255,255,255,0.2)";
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        document.getElementById('file-uploaded-status').innerText = `✔️ Attached via Drag: ${files[0].name} (${(files[0].size / 1024).toFixed(1)} KB)`;
+      }
+    });
+
+    // Generate Pass
+    function generatePass(event) {
+      event.preventDefault();
+
+      const name = document.getElementById('trekker-name').value;
+      const age = document.getElementById('trekker-age').value;
+      const destSelect = document.getElementById('trek-destination');
+      const destText = destSelect.options[destSelect.selectedIndex].text;
+      const idNum = document.getElementById('trekker-id').value;
+      const score = document.getElementById('score-num').innerText;
+      const hr = document.getElementById('vital-hr').value;
+      const spo2 = document.getElementById('vital-spo2').value;
+
+      const generatedId = `TRK-${Math.floor(100000 + Math.random() * 900000)}`;
+
+      // Populate pass fields
+      document.getElementById('pass-id').innerText = generatedId;
+      document.getElementById('pass-name').innerText = name;
+      document.getElementById('pass-age-id').innerText = `${age} Years / ID: ${idNum}`;
+      document.getElementById('pass-dest').innerText = destText;
+      document.getElementById('pass-score').innerText = `${score} / 100`;
+      document.getElementById('pass-vitals').innerText = `SPO2 ${spo2}% | HR ${hr} BPM`;
+
+      // Save to localStorage for synchronization with Member Portal
+      const permitData = {
+        id: generatedId,
+        name: name,
+        age: age,
+        govId: idNum,
+        destination: destText,
+        score: score,
+        hr: hr,
+        spo2: spo2,
+        status: 'PENDING',
+        code: `KD-${Math.floor(1000 + Math.random() * 9000)}`
+      };
+      localStorage.setItem('last_generated_permit', JSON.stringify(permitData));
+
+      // Also add to active bookings list so it shows up in Owner Dashboard
+      try {
+        const activeBookings = JSON.parse(localStorage.getItem('cg_active_bookings') || '[]');
+        const newBooking = {
+          ref: permitData.id,
+          name: permitData.destination,
+          date: new Date().toISOString().split('T')[0],
+          guests: `Score: ${permitData.score}/100`,
+          fare: 'Free / Permit',
+          custName: permitData.name,
+          custPhone: `Age: ${permitData.age} | ID: ${permitData.govId}`,
+          type: 'Trekking Pass',
+          status: 'Pending'
+        };
+        activeBookings.push(newBooking);
+        localStorage.setItem('cg_active_bookings', JSON.stringify(activeBookings));
+      } catch(e) {
+        console.error("Error adding permit to bookings:", e);
+      }
+
+      // Show pass modal
+      document.getElementById('pass-modal').style.display = 'flex';
+    }
+
+    const destinationDb = {
+      bastar: [
+        { value: "chitrakote", text: "🌊 Chitrakote Waterfalls (340m)" },
+        { value: "tirathgarh", text: "🌊 Tirathgarh Waterfalls (320m)" },
+        { value: "kutumsar", text: "🦇 Kutumsar Limestone Caves (310m)" },
+        { value: "kailash", text: "🦇 Kailash Caves Netanar (330m)" },
+        { value: "dandak", text: "🦇 Dandak Cave Forest Trail (325m)" },
+        { value: "tamra", text: "🌊 Tamra Gumar Scenic Fall (315m)" },
+        { value: "mendri", text: "🌊 Mendri Saruma Valley Fall (310m)" },
+        { value: "dalpat", text: "⛵ Dalpat Sagar Boating Reserve (290m)" },
+        { value: "bastar_palace", text: "🏰 Bastar Palace Heritage Walk (295m)" },
+        { value: "danteshwari", text: "🛕 Danteshwari Temple Dantewada (350m)" },
+        { value: "barsoor", text: "🛕 Barsoor Ancient Twin Ganesha (280m)" },
+        { value: "kanger_valley", text: "🌿 Kanger Valley Wildlife Safaris (300m)" }
+      ],
+      surguja: [
+        { value: "mainpat", text: "🏔️ Mainpat Hills / Shimla of CG (1,099m)" },
+        { value: "tibetan_monastery", text: "🕌 Dhakpo Shedupling Tibetan Temple (1,085m)" },
+        { value: "tiger_point", text: "🌊 Tiger Point Forest Falls (980m)" },
+        { value: "fish_point", text: "🌊 Fish Point Rocky Falls (950m)" },
+        { value: "ultapani", text: "🌀 Ultapani Gravity Swamps (920m)" },
+        { value: "tatapani", text: "♨️ Tatapani Hot Geothermal Springs (450m)" },
+        { value: "kudargarh", text: "🛕 Kudargarh Devi Temple Climb (750m)" },
+        { value: "deogarh", text: "🛕 Deogarh Shiva Ruins Trail (600m)" },
+        { value: "ramgarh", text: "🦇 Jogimara & Sitabenga Caves (720m)" },
+        { value: "paryatan", text: "🌲 Mercury Point View Spot (1,010m)" },
+        { value: "jaljali", text: "🌀 Jaljali Bouncy Swamp Terrain (1,050m)" }
+      ],
+      kabirdham: [
+        { value: "bhoramdev", text: "🛕 Bhoramdev Temple Complex (360m)" },
+        { value: "bhoramdev_wild", text: "🌿 Bhoramdev Sanctuary Trek (550m)" },
+        { value: "madwa", text: "🛕 Madwa Mahal Marriage Temple (330m)" },
+        { value: "cherki", text: "🛕 Cherki Mahal Brick Ruins (332m)" },
+        { value: "saroda", text: "⛵ Saroda Reservoir Boating Site (350m)" },
+        { value: "chilpi", text: "🏔️ Chilpi Ghati Mountain Pass (820m)" },
+        { value: "ranidah", text: "🌊 Rani Dah Waterfall Forest Trail (480m)" },
+        { value: "bhoramdev_hills", text: "🏔️ Maikal Range Peak Hike (880m)" },
+        { value: "kanha_border", text: "🌿 Kanha National Park Border Patrol (580m)" },
+        { value: "kawardha_palace", text: "🏰 Kawardha Palace Heritage Walk (320m)" }
+      ],
+      raipur: [
+        { value: "safari", text: "🦁 Nandanvan Jungle Safari (290m)" },
+        { value: "muktangan", text: "🏺 Purkhouti Muktangan Cultural Walk (280m)" },
+        { value: "vivekananda_lake", text: "⛵ Swami Vivekananda Budha Lake (270m)" },
+        { value: "mm_fun", text: "🏊 MM Fun Water Amusement Park (260m)" },
+        { value: "jain_temple", text: "🛕 Kevalya Dham White Marble Temple (275m)" },
+        { value: "iskcon", text: "🛕 ISKCON Raipur Spiritual Center (265m)" },
+        { value: "champaran", text: "🛕 Champaran Vallabhacharya Site (250m)" },
+        { value: "rajim", text: "🛕 Rajim Rajiv Lochan Temple (255m)" },
+        { value: "triveni", text: "🌊 Rajim Triveni Sangam Confluence (252m)" },
+        { value: "woodlands", text: "🌲 Raipur Eco Forest & Botanical park (272m)" },
+        { value: "shadani", text: "🛕 Shadani Darbar Pilgrimage Site (260m)" }
+      ],
+      bilaspur: [
+        { value: "ratanpur_fort", text: "🏰 Ratanpur Fort Ruins (280m)" },
+        { value: "mahamaya", text: "🛕 Mahamaya Temple Ratanpur (290m)" },
+        { value: "khutaghat", text: "⛵ Khutaghat Dam Reservoir (310m)" },
+        { value: "kanan_pendari", text: "🦁 Kanan Pendari Zoological Park (270m)" },
+        { value: "tala", text: "🛕 Tala Devrani-Jethani Monuments (250m)" },
+        { value: "malhar", text: "🛕 Malhar Pataleshwar Shiva Ruins (255m)" },
+        { value: "bubble", text: "🏊 Bubble Island Amusement Zone (262m)" },
+        { value: "madku", text: "🏝️ Madku Dweep Island Mahanadi (248m)" },
+        { value: "luthra", text: "🕌 Luthra Sharif Dargah Pilgrimage (260m)" },
+        { value: "arpa", text: "⛵ Arpa Riverfront Boating Docks (250m)" }
+      ],
+      dhamtari: [
+        { value: "gangrel", text: "🌊 Gangrel Dam Water Sports (320m)" },
+        { value: "sitanadi", text: "🌿 Sitanadi Tiger Sanctuary Safaris (450m)" },
+        { value: "rudri", text: "🌊 Rudri Barrage Dam Walk (298m)" },
+        { value: "madamsilli", text: "🌊 Madamsilli Siphon Dam (315m)" },
+        { value: "sihawa", text: "🏔️ Sihawa Sacred Hills & Caves (650m)" },
+        { value: "mahanadi_origin", text: "🌊 Shringi Rishi Ashram Source (620m)" },
+        { value: "angarmoti", text: "🛕 Maa Angarmoti Temple Reservoir (322m)" },
+        { value: "sounder", text: "🌿 Sounder Forest Range Camps (410m)" }
+      ],
+      gariaband: [
+        { value: "jatmai", text: "🛕 Jatmai Temple & Waterfalls (380m)" },
+        { value: "ghatarani", text: "🛕 Ghatarani Forest Waterfalls (375m)" },
+        { value: "bhutnath", text: "🛕 Bhutnath Natural Giant Shivling (340m)" },
+        { value: "udanti", text: "🌿 Udanti Wild Buffalo Reserve (480m)" },
+        { value: "chingra", text: "🌊 Chingra Paga Rocky Waterfalls (360m)" },
+        { value: "rajim_border", text: "🛕 Rajim Kuleshwar Mahadev Temple (250m)" },
+        { value: "deodhara", text: "🌊 Deodhara Waterfall Nature Trail (420m)" }
+      ],
+      kondagaon: [
+        { value: "lingeshwari", text: "🛕 Alor Lingeshwari Cave Temple (390m)" },
+        { value: "kopaweda", text: "🛕 Kopaweda Shiva Temple Complex (320m)" },
+        { value: "tatamari", text: "🏔️ Tatamari Plateau Sunset View (650m)" },
+        { value: "dhokra", text: "🏺 Kondagaon Dhokra Craft Hamlet (315m)" },
+        { value: "mulmula", text: "🌊 Mulmula Scenic Forest Fall (430m)" },
+        { value: "limdarha", text: "🌊 Limdarha Mid-Valley Canyon (480m)" },
+        { value: "amavati", text: "⛵ Amavati Water Park Boating (300m)" }
+      ],
+      kanker: [
+        { value: "kherkatta", text: "⛵ Kherkatta Dam & Reservoir (330m)" },
+        { value: "malanjhkudum", text: "🌊 Malanjhkudum Hill Waterfalls (510m)" },
+        { value: "charre_marre", text: "🌊 Charre Marre Scenic Gorges (420m)" },
+        { value: "gadiya", text: "🏔️ Gadiya Mountain Fortress Trail (720m)" },
+        { value: "shivani", text: "🛕 Shivani Maa Temple Complex (310m)" },
+        { value: "kanker_palace", text: "🏰 Kanker Palace Heritage Stay (305m)" },
+        { value: "kopra", text: "⛵ Kopra Reservoir Bird Sanctuary (290m)" }
+      ],
+      mahasamund: [
+        { value: "sirpur_laxman", text: "🛕 Sirpur 7th-century Laxman Temple (260m)" },
+        { value: "anand_prabhu", text: "🛕 Sirpur Anand Prabhu Buddhist Vihara (258m)" },
+        { value: "barnawapara", text: "🌿 Barnawapara Wildlife Sanctuary (380m)" },
+        { value: "gandheshwar", text: "🛕 Gandheshwar Mahadev Mahanadi (250m)" },
+        { value: "turturiya", text: "🌊 Turturiya Forest Springs & Caves (390m)" },
+        { value: "sirpur_market", text: "🏺 Sirpur Archaeological Excavation Bazar (255m)" },
+        { value: "bhim_khoj", text: "🏔️ Bhim Khoj Khalari Temple Mount (680m)" },
+        { value: "kodar", text: "⛵ Kodar Dam Reservoir Camps (275m)" }
+      ]
+    };
+
+    function populateDestinations() {
+      const district = document.getElementById('trek-district').value;
+      const destSelect = document.getElementById('trek-destination');
+      const items = destinationDb[district] || [];
+
+      destSelect.innerHTML = items.map(item => `
+        <option value="${item.value}">${item.text}</option>
+      `).join('');
+    }
+
+    // Run initial score calculation on load
+    window.addEventListener('load', () => {
+      populateDestinations();
+      calculateFitnessScore();
+    });
+  </script>
+  <script src="../js/theme-toggle.js"></script>
+</body>
+
+</html>

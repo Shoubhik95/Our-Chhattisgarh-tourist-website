@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Portal - Chhattisgarh Tourism</title>
+  <link rel="stylesheet" href="../style.css">
+  <!-- Firebase Compat SDK CDNs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth-helper.js"></script>
+  <style>
+    .portal-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Login Cards */
+    .login-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin: 40px auto;
+      max-width: 800px;
+    }
+
+    @media (max-width: 768px) {
+      .login-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 24px;
+      padding: 35px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition-smooth);
+    }
+
+    .login-card:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-3px);
+    }
+
+    .portal-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      border-bottom: 1px solid var(--border-glass);
+      padding-bottom: 10px;
+    }
+
+    .portal-tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-weight: bold;
+      padding: 10px 20px;
+      cursor: pointer;
+      border-radius: 20px;
+      transition: var(--transition-smooth);
+    }
+
+    .portal-tab-btn.active,
+    .portal-tab-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--accent-blue);
+    }
+
+    .tab-section {
+      animation: tabSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    #login-form-modal,
+    #tourist-portal,
+    #guide-portal {
+      animation: tabSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes tabSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Calculator inputs styling */
+    .calc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      font-size: 0.9em;
+      color: #cbd5e1;
+      font-weight: bold;
+    }
+
+    .form-group input,
+    .form-group select {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-glass);
+      padding: 12px;
+      border-radius: 8px;
+      color: white;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .btn-submit {
+      background: var(--primary-gradient);
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-submit:hover {
+      box-shadow: 0 4px 15px rgba(255, 123, 0, 0.4);
+    }
+
+    /* Table styles */
+    .portal-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    .portal-table th,
+    .portal-table td {
+      border: 1px solid var(--border-glass);
+      padding: 12px;
+      text-align: left;
+    }
+
+    .portal-table th {
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--accent-blue);
+    }
+
+    .badge-clear {
+      background: rgba(52, 211, 153, 0.2);
+      color: #34d399;
+      padding: 4px 8px;
+      border-radius: 5px;
+    }
+
+    .badge-caution {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fbbf24;
+      padding: 4px 8px;
+      border-radius: 5px;
+    }
+
+    .badge-risk {
+      background: rgba(248, 113, 113, 0.2);
+      color: #f87171;
+      padding: 4px 8px;
+      border-radius: 5px;
+    }
+
+    /* Dashboard Header */
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 20px;
+      border-radius: 15px;
+      border: 1px solid var(--border-glass);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navigation -->
+  <header class="main-header">
+    <h1 class="brand-title">EXPLORE CHHATTISGARH</h1>
+    <p class="brand-subtitle">The Untouched Heart of Incredible India</p>
+
+    <nav class="main-nav">
+      <a href="../index.html">Home</a>
+      <a href="guid.html">Guide & Map</a>
+      <a href="booking.html">Bookings</a>
+      <a href="fitness.html">Fitness Pass</a>
+      <a href="portal.html">Member Portal</a>
+      <a href="swachh.html">Swachh Bharat</a>
+    </nav>
+  </header>
+
+  <div class="portal-container">
+
+    <!-- LOGIN INTERFACE -->
+    <div id="login-interface">
+      <h2 style="text-align:center; font-family:var(--font-display); margin-bottom:10px;">Access Member Portals</h2>
+      <p style="text-align:center; color:var(--text-secondary); max-width:600px; margin:0 auto 30px;">
+        Choose your login portal below. Test mock credentials are provided directly for quick access.
+      </p>
+
+      <div class="login-grid">
+        <!-- Tourist Card -->
+        <div class="login-card">
+          <h3 style="margin:15px 0 10px; font-family:var(--font-display);">Tourist Portal</h3>
+          <p style="color:var(--text-secondary); font-size:0.9em; margin-bottom:20px;">
+            Book hotels, review clearances, track saved hidden trails, and calculate travel budgets.
+          </p>
+          <div
+            style="background:rgba(0,0,0,0.2); padding:10px; border-radius:10px; margin-bottom:20px; text-align:left; font-family:monospace; font-size:0.85em;">
+            Mob: 9876543210<br>Pin: travel123
+          </div>
+          <button class="btn-primary" onclick="openLoginModal('tourist')">Sign In</button>
+        </div>
+
+        <!-- Tour Guide Card -->
+        <div class="login-card">
+          <h3 style="margin:15px 0 10px; font-family:var(--font-display);">Guide / Officer Portal</h3>
+          <p style="color:var(--text-secondary); font-size:0.9em; margin-bottom:20px;">
+            Review trekker registrations, approve clearance passes, and issue local weather landslide broadcasts.
+          </p>
+          <div
+            style="background:rgba(0,0,0,0.2); padding:10px; border-radius:10px; margin-bottom:20px; text-align:left; font-family:monospace; font-size:0.85em;">
+            Email: guide@cgtourism.gov.in<br>Pass: guideadmin
+          </div>
+          <button class="btn-primary" onclick="openLoginModal('guide')">Sign In</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Firebase LOGIN & REGISTER FORM -->
+    <div id="login-form-modal" style="display:none; max-width:400px; margin: 50px auto;" class="calc-card">
+      <h3 id="form-type-title" style="margin-top:0; color:var(--accent-blue);">Tourist Portal</h3>
+
+      <div class="auth-tabs" style="display:flex; margin-bottom:20px; border-bottom:1px solid var(--border-glass);">
+        <button type="button" id="auth-tab-signin" class="portal-tab-btn active" style="flex:1; border-radius:0;"
+          onclick="setAuthAction('signin')">Sign In</button>
+        <button type="button" id="auth-tab-signup" class="portal-tab-btn" style="flex:1; border-radius:0;"
+          onclick="setAuthAction('signup')">Register</button>
+      </div>
+
+      <form onsubmit="handleAuthSubmit(event)">
+        <!-- Name (Hidden by default in Sign In mode) -->
+        <div class="form-group" id="input-name-group" style="display:none;">
+          <label>Full Name</label>
+          <input type="text" id="auth-name" placeholder="E.g., Shoubhik Bhattacharya">
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="auth-email" required placeholder="E.g., name@domain.com">
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="auth-password" required placeholder="••••••••">
+        </div>
+
+        <div id="login-error" style="color:#f87171; font-size:0.9em; margin-bottom:10px; display:none;">Error details go
+          here.</div>
+
+        <button type="submit" class="btn-submit" id="btn-auth-submit">Authenticate & Enter</button>
+        <button type="button" class="btn-submit" style="background:#4b5563; margin-top:5px;"
+          onclick="closeLoginModal()">Cancel</button>
+      </form>
+    </div>
+
+    <!-- TOURIST PORTAL INTERFACE -->
+    <div id="tourist-portal" style="display:none;">
+      <div class="dash-header">
+        <div>
+          <h2 style="margin:0; font-family:var(--font-display);">Welcome back, Shoubhik Bhattacharya!</h2>
+          <p style="margin:5px 0 0 0; color:var(--text-secondary); font-size:0.9em;">Tourist ID: TRK-983201 | Rank: Gold
+            Explorer</p>
+        </div>
+        <button class="btn-primary" style="background:#ef4444;" onclick="logout()">Logout</button>
+      </div>
+
+      <!-- SOS Resolution Notifications Container -->
+      <div id="tourist-sos-notifications" style="margin-bottom: 20px;"></div>
+
+      <!-- Tab Buttons -->
+      <div class="portal-tabs">
+        <button class="portal-tab-btn active" id="tab-btn-overview" onclick="switchTab('overview')">Overview</button>
+        <button class="portal-tab-btn" id="tab-btn-calculator" onclick="switchTab('calculator')">Travel Budget
+          Calculator</button>
+        <button class="portal-tab-btn" id="tab-btn-passes" onclick="switchTab('passes')">Active Passes</button>
+        <button class="portal-tab-btn" id="tab-btn-bookings" onclick="switchTab('bookings')">Booked Hotels</button>
+      </div>
+
+      <!-- Overview Tab -->
+      <div id="tab-content-overview" class="tab-section">
+        <div class="grid-container">
+          <div class="card-item">
+            <h3 class="card-title">Distance Explored</h3>
+            <span style="font-size:3em; font-weight:bold; color:var(--accent-blue);">412 km</span>
+            <p style="color:var(--text-secondary); font-size:0.9em; margin-top:10px;">Mapped trails and treks completed
+              in Bastar & Mainpat.</p>
+          </div>
+          <div class="card-item">
+            <h3 class="card-title">Clearance Status</h3>
+            <div style="margin-top:10px;">
+              <span class="badge-clear" style="font-size:1.2em; font-weight:bold;">APPROVED</span>
+            </div>
+            <p style="color:var(--text-secondary); font-size:0.9em; margin-top:15px;">Your high-altitude medical fitness
+              registration has been cleared by Sirpur guides.</p>
+          </div>
+          <div class="card-item">
+            <h3 class="card-title">Carbon Footprint Saved</h3>
+            <span style="font-size:3em; font-weight:bold; color:#34d399;">38 kg CO2</span>
+            <p style="color:var(--text-secondary); font-size:0.9em; margin-top:10px;">Savings realized by utilizing
+              shared local transit and railway bookings.</p>
+          </div>
+          <div class="card-item">
+            <h3 class="card-title">Star Prize Points</h3>
+            <span style="font-size:3em; font-weight:bold; color:#fcd34d;" id="portal-star-points">0 Points</span>
+            <p style="color:var(--text-secondary); font-size:0.9em; margin-top:10px;">Prizes earned by reporting local
+              trail incidents and emergency updates.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Budget Calculator Tab -->
+      <div id="tab-content-calculator" class="tab-section" style="display:none;">
+        <div class="calc-card">
+          <h3 style="margin-top:0; color:var(--accent-blue); margin-bottom:15px;">Travel Cost & Carbon Footprint
+            Estimator</h3>
+          <p style="color:var(--text-secondary); font-size:0.9em; margin-bottom:20px;">Compare travel options from
+            Raipur to Chitrakote Gorges (280 km) for your group.</p>
+
+          <div class="grid-container">
+            <div>
+              <div class="form-group">
+                <label for="calc-passengers">Number of Travelers</label>
+                <input type="number" id="calc-passengers" min="1" max="10" value="2" oninput="runCalculator()">
+              </div>
+              <div class="form-group">
+                <label for="calc-days">Duration of Stay (Days)</label>
+                <input type="number" id="calc-days" min="1" max="14" value="3" oninput="runCalculator()">
+              </div>
+            </div>
+
+            <div class="card-item" style="background:rgba(0,0,0,0.3); border-color:var(--accent-blue);">
+              <h4 style="margin-top:0; color:white;">Estimated Results:</h4>
+              <div style="margin-top:15px; font-family:monospace; line-height:1.7;">
+                <div>🚗 Personal SUV: <span style="color:#f87171;" id="calc-suv-cost">₹5,400</span> (Carbon: 98kg CO2)
+                </div>
+                <div>🚆 Rail + Cab: <span style="color:#fbbf24;" id="calc-train-cost">₹2,100</span> (Carbon: 34kg CO2)
+                </div>
+                <div>🚌 Shared Coach: <span style="color:#34d399;" id="calc-coach-cost">₹950</span> (Carbon: 12kg CO2)
+                </div>
+                <hr style="border:1px dashed rgba(255,255,255,0.1); margin:15px 0;">
+                <div style="font-weight:bold; color:var(--accent-blue);">Recommended Option: <span
+                    id="calc-recommend">Shared Coach</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Passes Tab -->
+      <div id="tab-content-passes" class="tab-section" style="display:none;">
+        <div class="calc-card">
+          <h3 style="margin-top:0; color:white; border-bottom:1px solid var(--border-glass); padding-bottom:10px;">Your
+            Trekking Passes</h3>
+          <table class="portal-table">
+            <thead>
+              <tr>
+                <th>Pass ID</th>
+                <th>Trek Destination</th>
+                <th>Clearance Score</th>
+                <th>Status</th>
+                <th>Verification Code</th>
+              </tr>
+            </thead>
+            <tbody id="tourist-passes-tbody">
+              <!-- Sync or Mock pass -->
+              <tr>
+                <td>TRK-983201</td>
+                <td>Kedarnath Valley Trek</td>
+                <td>95 / 100</td>
+                <td><span class="badge-clear">APPROVED</span></td>
+                <td><code>KD-983A</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bookings Tab -->
+      <div id="tab-content-bookings" class="tab-section" style="display:none;">
+        <div class="calc-card">
+          <h3 style="margin-top:0; color:white; border-bottom:1px solid var(--border-glass); padding-bottom:10px;">Your
+            Active Hotel Bookings</h3>
+          <table class="portal-table">
+            <thead>
+              <tr>
+                <th>Booking Ref</th>
+                <th>Hotel Name</th>
+                <th>Check-In</th>
+                <th>Nights / Guests</th>
+                <th>Total Fare</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tourist-bookings-tbody">
+              <!-- Sync or Mock bookings -->
+              <tr>
+                <td>IN-883210</td>
+                <td>Ganga View Ashram & Lodging</td>
+                <td>2026-06-15</td>
+                <td>3 Nights / 2 Guests</td>
+                <td>₹1,950</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- OFFICER / TOUR GUIDE INTERFACE -->
+    <div id="guide-portal" style="display:none;">
+      <div class="dash-header">
+        <div>
+          <h2 style="margin:0; font-family:var(--font-display);">Welcome back, Tour Guide Administrator!</h2>
+          <p style="margin:5px 0 0 0; color:var(--text-secondary); font-size:0.9em;">Role: Sirpur District Ecotourism
+            Superintendent</p>
+        </div>
+        <button class="btn-primary" style="background:#ef4444;" onclick="logout()">Logout</button>
+      </div>
+
+      <div class="portal-tabs">
+        <button class="portal-tab-btn active" id="tab-btn-logs" onclick="switchGuideTab('logs')">Registered Trekker
+          Logs</button>
+        <button class="portal-tab-btn" id="tab-btn-alerts" onclick="switchGuideTab('alerts')">Dispatch Weather
+          Warning</button>
+      </div>
+
+      <!-- Trekker Logs Tab -->
+      <div id="tab-content-logs" class="guide-tab-section">
+        <div class="calc-card">
+          <h3 style="margin-top:0; color:white; border-bottom:1px solid var(--border-glass); padding-bottom:10px;">
+            Active Trekker Health Registrations</h3>
+          <table class="portal-table">
+            <thead>
+              <tr>
+                <th>Trekker Name</th>
+                <th>Destination</th>
+                <th>Score</th>
+                <th>Vitals (SPO2/HR)</th>
+                <th>Clearance</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="trekker-logs-tbody">
+              <tr>
+                <td>Shoubhik Bhattacharya</td>
+                <td>Kedarnath Trek</td>
+                <td>95</td>
+                <td>SPO2 98% | HR 72</td>
+                <td><span id="clear-status-98" class="badge-clear">APPROVED</span></td>
+                <td><button class="btn-primary" style="padding:6px 12px; font-size:0.8em;"
+                    onclick="toggleTrekkerClearance('98')">Revoke Clearance</button></td>
+              </tr>
+              <tr>
+                <td>Harpreet Singh</td>
+                <td>Everest Base Camp</td>
+                <td>65</td>
+                <td>SPO2 91% | HR 92</td>
+                <td><span id="clear-status-65" class="badge-caution">CAUTION</span></td>
+                <td><button class="btn-primary" style="padding:6px 12px; font-size:0.8em; background:#10b981;"
+                    onclick="approveTrekker('65')">Approve Pass</button></td>
+              </tr>
+              <tr>
+                <td>Rajesh Kumar</td>
+                <td>Amarnath Cave Yatra</td>
+                <td>45</td>
+                <td>SPO2 84% | HR 105</td>
+                <td><span id="clear-status-45" class="badge-risk">RISK / DENIED</span></td>
+                <td><button class="btn-primary" style="padding:6px 12px; font-size:0.8em;"
+                    disabled>Acclimatizing...</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Alerts dispatch Tab -->
+      <div id="tab-content-alerts" class="guide-tab-section" style="display:none;">
+        <div class="calc-card" style="max-width:600px; margin:0 auto;">
+          <h3 style="margin-top:0; color:var(--accent-blue); margin-bottom:15px;">📢 Dispatch Tourism & Weather Alerts
+          </h3>
+          <p style="color:var(--text-secondary); font-size:0.9em; margin-bottom:20px;">
+            Broadcast weather warnings to the landing page alert banner. Synchronizes dynamically using localStorage.
+          </p>
+
+          <form onsubmit="dispatchAlert(event)">
+            <div class="form-group">
+              <label for="alert-selection">Select Alert Broadcast Level</label>
+              <select id="alert-selection">
+                <option value="rain">🚨 Monsoon Heavy Rain / Landslide Warning (Mainpat Hills)</option>
+                <option value="wind">⚠️ Dry Heatwave / Wildfire Advisory (Kanger Forest)</option>
+                <option value="normal">📢 Normal Advisory: Ecotourism homestays open</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="alert-custom-text">Custom Broadcast Message</label>
+              <input type="text" id="alert-custom-text" placeholder="Enter custom message to append to ticker..."
+                required value="Monsoon heavy rains forecast in Ambikapur block. Avoid deep canyon trails.">
+            </div>
+            <button type="submit" class="btn-submit" style="background:#ef4444;">Dispatch Live Alert</button>
+          </form>
+          <div id="alert-success-text"
+            style="color:#10b981; font-weight:bold; text-align:center; margin-top:15px; display:none;">
+            📢 Broadcast Dispatched Successfully!
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+  <footer class="main-footer">
+    <p>&copy; 2025 Shoubhik Bhattacharya | Premium Indian Tourism Platform. All rights reserved.</p>
+  </footer>
+
+  <script src="../js/theme-toggle.js"></script>
+  <script>
+    // --- MOCK DATABASE (localStorage fallback) ---
+    const mockDb = {
+      ref: function (path) {
+        return {
+          on: function (event, callback) {
+            const syncHandler = () => {
+              const data = JSON.parse(localStorage.getItem('owner_db_' + path) || '[]');
+              callback({
+                forEach: cb => {
+                  data.forEach(item => cb({ key: item.id || item.ref, val: () => item }));
+                }
+              });
+            };
+            window.addEventListener('storage', syncHandler);
+            window.addEventListener('localDbUpdate', syncHandler);
+            syncHandler();
+          },
+          child: function (childId) {
+            return {
+              update: function (updateObj) {
+                const list = JSON.parse(localStorage.getItem('owner_db_' + path) || '[]');
+                const idx = list.findIndex(item => (item.id === childId || item.ref === childId));
+                if (idx !== -1) {
+                  list[idx] = { ...list[idx], ...updateObj };
+                  localStorage.setItem('owner_db_' + path, JSON.stringify(list));
+                  window.dispatchEvent(new Event('localDbUpdate'));
+                }
+              }
+            };
+          }
+        };
+      }
+    };
+
+    let currentLoginMode = 'tourist';
+    let authAction = 'signin'; // 'signin' or 'signup'
+
+    // Watch Firebase Auth State changes
+    window.addEventListener('DOMContentLoaded', () => {
+      AppAuth.onAuthStateChanged((user, dbProfile) => {
+        if (window.isRegistering) return;
+
+        if (user && dbProfile) {
+          // If actively logging in, enforce portal separation
+          if (window.isLoggingIn && window.isLoggingIn !== dbProfile.role) {
+            const expectedPortal = window.isLoggingIn;
+            firebase.auth().signOut().then(() => {
+              window.isLoggingIn = null;
+              document.getElementById('login-interface').style.display = 'none';
+              document.getElementById('login-form-modal').style.display = 'block';
+              const errorDiv = document.getElementById('login-error');
+              errorDiv.innerText = `Access Denied: Please use the ${dbProfile.role === 'guide' ? 'Guide' : 'Tourist'} portal to log in.`;
+              errorDiv.style.display = 'block';
+            });
+            return;
+          }
+          window.isLoggingIn = null;
+
+          // Save active user email for SOS routing
+          localStorage.setItem('cg_active_user_email', dbProfile.email);
+
+          // Sync to local storage for Owner Dashboard fallback
+          try {
+            const localUsers = JSON.parse(localStorage.getItem('owner_db_users') || '[]');
+            const userObj = {
+              id: user.uid,
+              name: dbProfile.name,
+              email: dbProfile.email,
+              role: dbProfile.role,
+              starPoints: dbProfile.starPoints || 0,
+              createdAt: dbProfile.createdAt || new Date().toISOString()
+            };
+            const idx = localUsers.findIndex(u => u.id === user.uid);
+            if (idx === -1) {
+              localUsers.push(userObj);
+            } else {
+              localUsers[idx] = { ...localUsers[idx], ...userObj };
+            }
+            localStorage.setItem('owner_db_users', JSON.stringify(localUsers));
+            window.dispatchEvent(new Event('localDbUpdate'));
+          } catch (e) {
+            console.error("Local storage user sync error:", e);
+          }
+
+          document.getElementById('login-interface').style.display = 'none';
+          document.getElementById('login-form-modal').style.display = 'none';
+
+          if (dbProfile.role === 'tourist') {
+            document.getElementById('tourist-portal').style.display = 'block';
+            document.getElementById('guide-portal').style.display = 'none';
+            // Set dynamic user fields
+            document.querySelector('#tourist-portal h2').innerText = `Welcome back, ${dbProfile.name}!`;
+            document.querySelector('#tourist-portal p').innerText = `Tourist Email: ${dbProfile.email} | Rank: Explorer`;
+
+            const pts = dbProfile.starPoints || 0;
+            document.getElementById('portal-star-points').innerText = pts + " Points";
+            syncTouristData();
+          } else if (dbProfile.role === 'guide') {
+            document.getElementById('guide-portal').style.display = 'block';
+            document.getElementById('tourist-portal').style.display = 'none';
+          }
+        } else {
+          localStorage.removeItem('cg_active_user_email');
+          document.getElementById('tourist-portal').style.display = 'none';
+          document.getElementById('guide-portal').style.display = 'none';
+          document.getElementById('login-form-modal').style.display = 'none';
+          document.getElementById('login-interface').style.display = 'block';
+        }
+        runCalculator();
+      });
+    });
+
+    // Login Modals
+    function openLoginModal(mode) {
+      currentLoginMode = mode;
+      authAction = 'signin';
+      document.getElementById('login-interface').style.display = 'none';
+      document.getElementById('login-form-modal').style.display = 'block';
+
+      const title = document.getElementById('form-type-title');
+      title.innerText = mode === 'tourist' ? 'Tourist Portal' : 'Guide & Officer Portal';
+      setAuthAction('signin');
+    }
+
+    function setAuthAction(action) {
+      authAction = action;
+      const nameGroup = document.getElementById('input-name-group');
+      const submitBtn = document.getElementById('btn-auth-submit');
+      const errorDiv = document.getElementById('login-error');
+      errorDiv.style.display = 'none';
+
+      document.getElementById('auth-tab-signin').classList.remove('active');
+      document.getElementById('auth-tab-signup').classList.remove('active');
+
+      if (action === 'signin') {
+        document.getElementById('auth-tab-signin').classList.add('active');
+        nameGroup.style.display = 'none';
+        submitBtn.innerText = 'Sign In & Enter';
+      } else {
+        document.getElementById('auth-tab-signup').classList.add('active');
+        nameGroup.style.display = 'block';
+        submitBtn.innerText = 'Register Account';
+      }
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-form-modal').style.display = 'none';
+      document.getElementById('login-interface').style.display = 'block';
+      document.getElementById('login-error').style.display = 'none';
+    }
+
+    // Authenticate Firebase Auth
+    function handleAuthSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('auth-name').value;
+      const email = document.getElementById('auth-email').value;
+      const password = document.getElementById('auth-password').value;
+      const errorDiv = document.getElementById('login-error');
+      errorDiv.style.display = 'none';
+
+      if (authAction === 'signup') {
+        window.isRegistering = true;
+        AppAuth.signup(email, password, name || "Citizen Explorer", currentLoginMode)
+          .then(() => {
+            return firebase.auth().signOut().then(() => {
+              window.isRegistering = false;
+              alert("Registration successful. Please sign in to continue.");
+              setAuthAction('signin');
+            });
+          })
+          .catch((err) => {
+            window.isRegistering = false;
+            errorDiv.innerText = err.message;
+            errorDiv.style.display = 'block';
+          });
+      } else {
+        window.isLoggingIn = currentLoginMode;
+        AppAuth.login(email, password)
+          .catch((err) => {
+            window.isLoggingIn = null;
+            errorDiv.innerText = err.message;
+            errorDiv.style.display = 'block';
+          });
+      }
+    }
+
+    function logout() {
+      AppAuth.logout();
+    }
+
+    // Tab Switching - Tourist
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-section').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.portal-tab-btn').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(`tab-content-${tab}`).style.display = 'block';
+      document.getElementById(`tab-btn-${tab}`).classList.add('active');
+    }
+
+    // Tab Switching - Guide
+    function switchGuideTab(tab) {
+      document.querySelectorAll('.guide-tab-section').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('#guide-portal .portal-tab-btn').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(`tab-content-${tab}`).style.display = 'block';
+      document.getElementById(`tab-btn-${tab}`).classList.add('active');
+    }
+
+    // Travel Budget Calculator
+    function runCalculator() {
+      const pCount = parseInt(document.getElementById('calc-passengers').value) || 1;
+      const dCount = parseInt(document.getElementById('calc-days').value) || 1;
+
+      // Base costs for Raipur -> Chitrakote drive (280 km)
+      const suvBase = 3500 + (dCount * 1200);
+      const trainBase = (pCount * 300) + (pCount * 250);
+      const coachBase = (pCount * 450);
+
+      document.getElementById('calc-suv-cost').innerText = `₹${suvBase}`;
+      document.getElementById('calc-train-cost').innerText = `₹${trainBase}`;
+      document.getElementById('calc-coach-cost').innerText = `₹${coachBase}`;
+
+      // Suggest the cheapest / lowest carbon option
+      const recommend = document.getElementById('calc-recommend');
+      if (coachBase < trainBase) {
+        recommend.innerText = "Shared Coach (Lowest Fare & lowest Carbon output!)";
+        recommend.style.color = '#34d399';
+      } else {
+        recommend.innerText = "Rail + Local Cab";
+        recommend.style.color = '#fbbf24';
+      }
+    }
+
+    // Sync Tourist Data from localStorage (Fitness permits and Hotel Bookings)
+    function syncTouristData() {
+      // Check for resolved SOS alerts for this tourist
+      const activeUserEmail = localStorage.getItem('cg_active_user_email');
+      if (activeUserEmail) {
+        const handleSOSAlerts = (snapshot) => {
+          const container = document.getElementById('tourist-sos-notifications');
+          if (!container) return;
+          container.innerHTML = '';
+
+          snapshot.forEach(child => {
+            const sos = child.val();
+            const alertId = child.key;
+            if (sos.email === activeUserEmail && sos.status === 'Resolved') {
+              const card = document.createElement('div');
+              card.className = 'calc-card';
+              card.style.background = 'rgba(16, 185, 129, 0.1)';
+              card.style.border = '1px solid rgba(16, 185, 129, 0.3)';
+              card.style.borderRadius = '12px';
+              card.style.padding = '15px';
+              card.style.marginBottom = '15px';
+              card.style.display = 'flex';
+              card.style.justifyContent = 'space-between';
+              card.style.alignItems = 'center';
+              card.innerHTML = `
+                <div>
+                  <strong style="color:#34d399; font-size:0.95rem;">🚨 SOS Alert Resolved</strong>
+                  <p style="margin:5px 0 0 0; font-size:0.85rem; color:var(--text-secondary);">
+                    Your emergency request at <strong>${sos.location}</strong> has been successfully resolved by the operations desk.
+                  </p>
+                </div>
+                <button onclick="dismissTouristSOS('${alertId}')" style="background:rgba(255,255,255,0.08); border:none; color:white; padding:6px 12px; border-radius:6px; font-size:0.75rem; cursor:pointer; font-weight:bold; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">Acknowledge</button>
+              `;
+              container.appendChild(card);
+            }
+          });
+        };
+
+        if (typeof firebase !== 'undefined' && firebase.apps.length > 0) {
+          firebase.database().ref('sos').on('value', handleSOSAlerts, (err) => {
+            mockDb.ref('sos').on('value', handleSOSAlerts);
+          });
+        } else {
+          mockDb.ref('sos').on('value', handleSOSAlerts);
+        }
+      }
+
+      // First, sync any existing last_generated_permit to cg_active_bookings to make it manageable
+      const localPermit = localStorage.getItem('last_generated_permit');
+      let permit = null;
+      if (localPermit) {
+        try {
+          permit = JSON.parse(localPermit);
+          const activeBookings = JSON.parse(localStorage.getItem('cg_active_bookings') || '[]');
+          const exists = activeBookings.some(b => b.ref === permit.id);
+          if (!exists) {
+            const newBooking = {
+              ref: permit.id,
+              name: permit.destination,
+              date: new Date().toISOString().split('T')[0],
+              guests: `Score: ${permit.score}/100`,
+              fare: 'Free / Permit',
+              custName: permit.name,
+              custPhone: `Age: ${permit.age} | ID: ${permit.govId}`,
+              type: 'Trekking Pass',
+              status: permit.status
+            };
+            activeBookings.push(newBooking);
+            localStorage.setItem('cg_active_bookings', JSON.stringify(activeBookings));
+          } else {
+            // If it exists in activeBookings, sync status back to permit
+            const matchingBooking = activeBookings.find(b => b.ref === permit.id);
+            if (matchingBooking && matchingBooking.status && matchingBooking.status !== permit.status) {
+              permit.status = matchingBooking.status;
+              localStorage.setItem('last_generated_permit', JSON.stringify(permit));
+            }
+          }
+        } catch (e) {
+          console.error("Error syncing permit to bookings:", e);
+        }
+      }
+
+      // Check for fitness permit
+      const passesTbody = document.getElementById('tourist-passes-tbody');
+      if (passesTbody && permit) {
+        let badgeClass = 'badge-clear';
+        if (permit.status === 'CAUTION') badgeClass = 'badge-caution';
+        if (permit.status === 'DENIED' || permit.status === 'RISK / DENIED' || permit.status === 'Cancelled') badgeClass = 'badge-risk';
+
+        passesTbody.innerHTML = `
+          <tr>
+            <td>${permit.id}</td>
+            <td>${permit.destination}</td>
+            <td>${permit.score} / 100</td>
+            <td><span class="${badgeClass}">${permit.status === 'Cancelled' ? 'CANCELLED' : permit.status}</span></td>
+            <td><code>${permit.code}</code></td>
+          </tr>
+        `;
+
+        // Also update the clearance badge on overview card
+        const overviewClearance = document.querySelector('#tab-content-overview .badge-clear, #tab-content-overview .badge-caution, #tab-content-overview .badge-risk');
+        if (overviewClearance) {
+          overviewClearance.innerText = permit.status === 'Cancelled' ? 'CANCELLED' : permit.status;
+          overviewClearance.className = badgeClass;
+        }
+      }
+
+      // Check for star prize points
+      const starPoints = localStorage.getItem('cg_star_prizes') || '0';
+      const portalStarPoints = document.getElementById('portal-star-points');
+      if (portalStarPoints) {
+        portalStarPoints.innerText = `${starPoints} Points`;
+      }
+
+      // Check for Hotel Booking ref
+      const bookingsTbody = document.getElementById('tourist-bookings-tbody');
+      const activeBookings = JSON.parse(localStorage.getItem('cg_active_bookings') || '[]');
+      if (bookingsTbody) {
+        if (activeBookings.length > 0) {
+          bookingsTbody.innerHTML = activeBookings.map(b => `
+            <tr>
+              <td><code>${b.ref}</code></td>
+              <td style="font-weight:600; color:white;">${b.name}</td>
+              <td>${b.date}</td>
+              <td>${b.guests || b.duration || 'N/A'}</td>
+              <td style="color:var(--accent-blue); font-weight:bold;">${b.fare}</td>
+              <td>
+                <span style="padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; display: inline-block; 
+                  background: ${b.status === 'Cancelled' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)'}; 
+                  color: ${b.status === 'Cancelled' ? '#f87171' : '#34d399'}; 
+                  border: 1px solid ${b.status === 'Cancelled' ? 'rgba(239, 68, 68, 0.4)' : 'rgba(16, 185, 129, 0.4)'}">
+                  ${b.status || 'Confirmed'}
+                </span>
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          bookingsTbody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align:center; color:var(--text-muted);">No active bookings found. Go to the Bookings section to reserve tickets.</td>
+            </tr>
+          `;
+        }
+      }
+    }
+
+    // Guide actions
+    function toggleTrekkerClearance(id) {
+      const statusSpan = document.getElementById(`clear-status-${id}`);
+      if (statusSpan.innerText === 'APPROVED') {
+        statusSpan.innerText = 'DENIED';
+        statusSpan.className = 'badge-risk';
+      } else {
+        statusSpan.innerText = 'APPROVED';
+        statusSpan.className = 'badge-clear';
+      }
+    }
+
+    function approveTrekker(id) {
+      const statusSpan = document.getElementById(`clear-status-${id}`);
+      statusSpan.innerText = 'APPROVED';
+      statusSpan.className = 'badge-clear';
+      localStorage.setItem('last_generated_permit', 'true');
+    }
+
+    // Dispatch Alerts
+    function dispatchAlert(event) {
+      event.preventDefault();
+      const alertVal = document.getElementById('alert-selection').value;
+      const customText = document.getElementById('alert-custom-text').value;
+
+      let prefix = "📢 Live Broadcast Alert: ";
+      if (alertVal === 'rain') {
+        prefix = "🚨 Monsoon Landslide Alert: ";
+      } else if (alertVal === 'wind') {
+        prefix = "⚠️ Forest Dry Heatwave Warning: ";
+      }
+
+      const fullMessage = prefix + customText;
+      // Store in localStorage to sync with ../index.html news ticker!
+      localStorage.setItem('cg_weather_alert', fullMessage);
+
+      // Display success message
+      const successText = document.getElementById('alert-success-text');
+      successText.style.display = 'block';
+      setTimeout(() => {
+        successText.style.display = 'none';
+      }, 3000);
+    }
+
+    window.dismissTouristSOS = function (alertId) {
+      const btn = document.querySelector(`button[onclick="dismissTouristSOS('${alertId}')"]`);
+      if (btn) {
+        const card = btn.closest('.calc-card');
+        if (card) {
+          card.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(-10px)';
+          card.style.maxHeight = '0';
+          card.style.padding = '0';
+          card.style.marginBottom = '0';
+          card.style.overflow = 'hidden';
+        }
+      }
+
+      setTimeout(() => {
+        if (typeof firebase !== 'undefined' && firebase.apps.length > 0) {
+          firebase.database().ref('sos').child(alertId).update({ status: 'Acknowledged' });
+        } else {
+          const list = JSON.parse(localStorage.getItem('owner_db_sos') || '[]');
+          const idx = list.findIndex(item => (item.id === alertId || item.ref === alertId));
+          if (idx !== -1) {
+            list[idx].status = 'Acknowledged';
+            localStorage.setItem('owner_db_sos', JSON.stringify(list));
+            window.dispatchEvent(new Event('localDbUpdate'));
+          }
+        }
+      }, 300);
+    };
+  </script>
+</body>
+
+</html>

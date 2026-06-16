@@ -1,0 +1,2 @@
+# Ignore Firebase API keys and secrets configuration
+js/config.js

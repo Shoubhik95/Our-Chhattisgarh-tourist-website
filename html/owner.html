@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard - Bharat Tourism</title>
+  <link rel="stylesheet" href="../style.css">
+  
+  <!-- Firebase Compat SDK CDNs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth-helper.js"></script>
+
+  <style>
+    .owner-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      gap: 30px;
+      min-height: 80vh;
+    }
+
+    /* Owner Login Gate */
+    .owner-gate {
+      max-width: 400px;
+      margin: 100px auto;
+      text-align: center;
+      position: relative;
+    }
+
+    .secret-info-trigger {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      padding: 5px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .secret-info-trigger:hover {
+      color: var(--accent-blue);
+      text-shadow: 0 0 10px var(--accent-blue);
+      transform: scale(1.1);
+    }
+
+    /* Left Sidebar Workspace */
+    .owner-sidebar {
+      width: 300px;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .sidebar-heading {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 15px;
+      border-bottom: 1px solid var(--border-glass);
+      padding-bottom: 10px;
+    }
+
+    .sidebar-btn {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      padding: 15px;
+      color: var(--text-primary);
+      text-align: left;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+    }
+
+    .sidebar-btn:hover, .sidebar-btn.active {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
+    }
+
+    .sidebar-btn.active::after {
+      content: '';
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 8px;
+      background: var(--accent-blue);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-blue);
+    }
+
+    .badge-count {
+      font-size: 0.75rem;
+      background: #ef4444;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 10px;
+      align-self: flex-start;
+      font-weight: bold;
+    }
+
+    /* Right Main Dashboard Workspace */
+    .owner-main {
+      flex: 1;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .owner-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    .owner-table th, .owner-table td {
+      padding: 12px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .owner-table th {
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+
+    .sos-alert-card {
+      background: rgba(239, 68, 68, 0.05);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 15px;
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sos-alert-card.resolved {
+      background: rgba(16, 185, 129, 0.05);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .status-lbl {
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+    }
+    .status-lbl.pending { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .status-lbl.completed { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="main-header">
+    <h1 class="brand-title">OWNER ADMINISTRATION</h1>
+    <p class="brand-subtitle">Bharat Tourism Platform Secure Operations Desk</p>
+    
+    <nav class="main-nav">
+      <a href="../index.html">Home</a>
+      <a href="guid.html">Guide & Map</a>
+      <a href="booking.html">Bookings</a>
+      <a href="fitness.html">Fitness Pass</a>
+      <a href="swachh.html">Swachh Bharat</a>
+    </nav>
+  </header>
+
+  <!-- PASSWORD GATE VIEW -->
+  <div id="gate-view" class="owner-gate glass-card">
+    <h2 style="font-family: var(--font-display); color: var(--text-primary); margin-bottom: 10px;">Security Check</h2>
+    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 25px;">Enter the owner verification passcode to access secure systems.</p>
+    <form onsubmit="handleGateLogin(event)">
+      <div class="form-group">
+        <label>Passcode</label>
+        <input type="password" id="gate-pass" required placeholder="Enter Passcode" autocomplete="new-password">
+      </div>
+      <div id="gate-error" style="color: #ef4444; font-size: 0.85rem; margin-bottom: 15px; font-weight: bold; display: none;">
+        Invalid authentication passcode.
+      </div>
+      <button type="submit" class="btn-action" style="width: 100%;">Unlock Dashboard &rarr;</button>
+    </form>
+  </div>
+
+  <!-- DASHBOARD CONTENT VIEW -->
+  <div id="dashboard-view" class="owner-container" style="display: none;">
+    
+    <!-- LEFT SIDEBAR -->
+    <div class="owner-sidebar">
+      <div class="sidebar-heading">Workspace</div>
+      
+      <button class="sidebar-btn active" id="btn-side-sos" onclick="switchSideTab('sos')">
+        <span>Emergency SOS Alerts</span>
+        <span class="badge-count" id="sos-badge" style="display: none;">0</span>
+      </button>
+
+      <button class="sidebar-btn" id="btn-side-sessions" onclick="switchSideTab('sessions')">
+        <span>Member Portal Users</span>
+        <span class="badge-count" id="sessions-badge" style="display: none; background: var(--accent-blue);">0</span>
+      </button>
+
+      <button class="sidebar-btn" id="btn-side-bookings" onclick="switchSideTab('bookings')">
+        <span>Live Bookings Manager</span>
+        <span class="badge-count" id="bookings-badge" style="display: none; background: #fbbf24;">0</span>
+      </button>
+
+      <button onclick="resetDatabaseData()" class="btn-action" style="background: linear-gradient(135deg, #e11d48, #be123c); border: 1px solid rgba(255,255,255,0.15); margin-top: auto; padding: 10px; font-weight: bold; margin-bottom: 5px;">Reset System Data</button>
+      <button onclick="logoutOwner()" class="btn-action" style="background: #4b5563; padding: 10px; font-weight: bold;">Log Out</button>
+    </div>
+
+    <!-- RIGHT CONTENT WINDOW -->
+    <div class="owner-main">
+      
+      <!-- VIEW 1: SOS ALERTS -->
+      <div id="view-sos">
+        <h2 style="font-family: var(--font-display); color: var(--text-primary); margin-bottom: 10px;">Emergency Help Dispatch Desk</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 25px;">Live GPS requests dispatched from the floating emergency siren widgets.</p>
+        
+        <div id="sos-alerts-list">
+          <!-- Dynamically populated SOS cards -->
+        </div>
+      </div>
+
+      <!-- VIEW 2: MEMBER SESSIONS -->
+      <div id="view-sessions" style="display: none;">
+        <h2 style="font-family: var(--font-display); color: var(--text-primary); margin-bottom: 10px;">Portal User Management</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 25px;">Logs of citizens and tourists currently registered or signed in to Member Portals.</p>
+        
+        <div style="overflow-x: auto;">
+          <table class="owner-table">
+            <thead>
+              <tr>
+                <th>User UID</th>
+                <th>Full Name</th>
+                <th>Email Address</th>
+                <th>Role</th>
+                <th>Star Points</th>
+              </tr>
+            </thead>
+            <tbody id="sessions-tbody">
+              <!-- Dynamically populated user list -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- VIEW 3: LIVE BOOKINGS -->
+      <div id="view-bookings" style="display: none;">
+        <h2 style="font-family: var(--font-display); color: var(--text-primary); margin-bottom: 10px;">Ticketing & Bookings Manager</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 25px;">Track flight, train, bus, and hotel bookings submitted by platform users.</p>
+        
+        <div style="overflow-x: auto;">
+          <table class="owner-table">
+            <thead>
+              <tr>
+                <th>Booking Ref</th>
+                <th>Traveler Details</th>
+                <th>Destination / Item</th>
+                <th>Type</th>
+                <th>Fare</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-tbody">
+              <!-- Dynamically populated bookings table -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <footer class="main-footer">
+    <p>&copy; 2025 Bharat Tourism Operations Board. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // --- DATABASE BINDING ---
+    // If Firebase is initialized via ../js/auth-helper.js, we use it. If not, fallback to LocalStorage.
+    let database;
+    let useFirebase = false;
+
+    if (typeof firebase !== 'undefined') {
+      database = firebase.database();
+      useFirebase = true;
+    }
+
+    const mockDb = {
+      ref: function(path) {
+        return {
+          on: function(event, callback) {
+            const syncHandler = () => {
+              const data = JSON.parse(localStorage.getItem('owner_db_' + path) || '[]');
+              callback({
+                forEach: cb => {
+                  data.forEach(item => cb({ key: item.id || item.ref, val: () => item }));
+                }
+              });
+            };
+            window.addEventListener('storage', syncHandler);
+            window.addEventListener('localDbUpdate', syncHandler);
+            syncHandler();
+          },
+          child: function(childId) {
+            return {
+              update: function(updateObj) {
+                const list = JSON.parse(localStorage.getItem('owner_db_' + path) || '[]');
+                const idx = list.findIndex(item => (item.id === childId || item.ref === childId));
+                if (idx !== -1) {
+                  list[idx] = { ...list[idx], ...updateObj };
+                  localStorage.setItem('owner_db_' + path, JSON.stringify(list));
+                  window.dispatchEvent(new Event('localDbUpdate'));
+                }
+              }
+            };
+          }
+        };
+      }
+    };
+
+    let fallbackMode = false;
+    function triggerFallback(path) {
+      if (fallbackMode) return;
+      console.warn("Firebase operation failed or rules denied. Switching to local-only database for path " + path);
+      fallbackMode = true;
+      try {
+        if (useFirebase) {
+          database.ref(path).off('value');
+        }
+      } catch(e) {
+        console.error("Failed to turn off Firebase listener:", e);
+      }
+    }
+
+    const dbWrapper = {
+      ref: function(path) {
+        const storageKey = (path === 'sos' || path === 'users') ? 'owner_db_' + path : 'swachh_db_' + path;
+        return {
+          on: function(event, callback) {
+            // 1. Always bind UI listener to local storage first (Local-First)
+            mockDb.ref(path).on(event, callback);
+
+            // 2. If Firebase is active, listen to Firebase and sync to local storage
+            if (useFirebase && !fallbackMode) {
+              database.ref(path).on(event, (snapshot) => {
+                if (fallbackMode) return;
+                try {
+                  const firebaseList = [];
+                  snapshot.forEach(child => {
+                    firebaseList.push({ id: child.key, ...child.val() });
+                  });
+                  // Sync to local storage only if data changed
+                  const currentLocal = localStorage.getItem(storageKey);
+                  if (JSON.stringify(firebaseList) !== currentLocal) {
+                    localStorage.setItem(storageKey, JSON.stringify(firebaseList));
+                    window.dispatchEvent(new Event('localDbUpdate'));
+                  }
+                } catch(e) {
+                  console.error("Local sync from Firebase failed:", e);
+                }
+              }, (err) => {
+                console.warn("Firebase read failed, using local database only:", err);
+                fallbackMode = true;
+              });
+            }
+          },
+          child: function(childId) {
+            return {
+              update: function(updateObj) {
+                const doLocalUpdate = () => {
+                  try {
+                    const list = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                    const idx = list.findIndex(item => (item.id === childId || item.ref === childId));
+                    if (idx !== -1) {
+                      list[idx] = { ...list[idx], ...updateObj };
+                      localStorage.setItem(storageKey, JSON.stringify(list));
+                      window.dispatchEvent(new Event('localDbUpdate'));
+                    }
+                  } catch(e) {
+                    console.error("Local update failed:", e);
+                  }
+                };
+
+                // 1. Write to local storage first (instant UI update)
+                doLocalUpdate();
+
+                // 2. Write to Firebase in background
+                if (useFirebase && !fallbackMode) {
+                  database.ref(path).child(childId).update(updateObj).catch(err => {
+                    console.warn("Firebase child update failed, fallback to local:", err);
+                    triggerFallback(path);
+                    doLocalUpdate(); // Re-apply local update since Firebase revert might have overwritten it
+                  });
+                }
+              }
+            };
+          }
+        };
+      }
+    };
+
+    const activeDb = dbWrapper;
+
+    // --- GATE VERIFICATION ---
+    window.addEventListener('DOMContentLoaded', () => {
+      if (sessionStorage.getItem('owner_authenticated')) {
+        document.getElementById('gate-view').style.display = 'none';
+        document.getElementById('dashboard-view').style.display = 'flex';
+        loadDashboardData();
+      }
+    });
+
+    function handleGateLogin(event) {
+      event.preventDefault();
+      const pass = document.getElementById('gate-pass').value;
+      const errorDiv = document.getElementById('gate-error');
+
+      if (pass === 'owner123') {
+        errorDiv.style.display = 'none';
+        sessionStorage.setItem('owner_authenticated', 'true');
+        document.getElementById('gate-view').style.display = 'none';
+        document.getElementById('dashboard-view').style.display = 'flex';
+        loadDashboardData();
+      } else {
+        errorDiv.style.display = 'block';
+      }
+    }
+
+    function logoutOwner() {
+      sessionStorage.removeItem('owner_authenticated');
+      window.location.reload();
+    }
+
+    // --- WORKSPACE TAB CONTROLLER ---
+    function switchSideTab(tabName) {
+      document.getElementById('btn-side-sos').classList.remove('active');
+      document.getElementById('btn-side-sessions').classList.remove('active');
+      document.getElementById('btn-side-bookings').classList.remove('active');
+
+      document.getElementById('view-sos').style.display = 'none';
+      document.getElementById('view-sessions').style.display = 'none';
+      document.getElementById('view-bookings').style.display = 'none';
+
+      document.getElementById(`btn-side-${tabName}`).classList.add('active');
+      document.getElementById(`view-${tabName}`).style.display = 'block';
+    }
+
+    // --- SYNC DATA TO WIDGETS ---
+    function loadDashboardData() {
+      // SOS Alerts Loader
+      const renderSOS = (snapshot) => {
+        const container = document.getElementById('sos-alerts-list');
+        container.innerHTML = '';
+        let pendingCount = 0;
+        let totalCount = 0;
+
+        snapshot.forEach(child => {
+          const alert = child.val();
+          const alertId = child.key;
+          totalCount++;
+
+          if (alert.status === 'Pending') {
+            pendingCount++;
+          }
+
+          const card = document.createElement('div');
+          card.className = `sos-alert-card ${alert.status === 'Resolved' ? 'resolved' : ''}`;
+          
+          let actionBtn = '';
+          if (alert.status === 'Pending') {
+            actionBtn = `<button class="btn-action" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: 1px solid rgba(255,255,255,0.15); color: white; padding: 8px 16px; font-size: 0.8rem; font-weight: bold; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);" onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 6px 16px rgba(16, 185, 129, 0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(16, 185, 129, 0.25)';" onclick="resolveSOS('${alertId}')">Resolve & Clear Alert</button>`;
+          } else {
+            actionBtn = `<span style="color:#34d399; font-weight:bold; font-size:0.85rem; display:inline-flex; align-items:center; gap:4px;">✓ Resolved</span>`;
+          }
+
+          card.innerHTML = `
+            <div>
+              <span class="status-lbl ${alert.status === 'Resolved' ? 'completed' : 'pending'}" style="margin-bottom:8px; display:inline-block;">${alert.status}</span>
+              <h4 style="color:white; margin:5px 0;">Location: ${alert.location}</h4>
+              <p style="color:var(--text-secondary); font-size:0.85rem; margin-top:5px;">Complainant: ${alert.name} (${alert.phone})</p>
+            </div>
+            <div>${actionBtn}</div>
+          `;
+          container.appendChild(card);
+        });
+
+        const badge = document.getElementById('sos-badge');
+        if (pendingCount > 0) {
+          badge.innerText = pendingCount;
+          badge.style.display = 'inline-block';
+        } else {
+          badge.style.display = 'none';
+        }
+        if (totalCount === 0) {
+          container.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:30px 0;">No emergency alerts logged.</p>';
+        }
+
+      };
+      activeDb.ref('sos').on('value', renderSOS);
+
+      // Member portal sessions loader
+      const renderUsers = (snapshot) => {
+        const tbody = document.getElementById('sessions-tbody');
+        tbody.innerHTML = '';
+        let count = 0;
+
+        snapshot.forEach(child => {
+          const user = child.val();
+          count++;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><code>${child.key}</code></td>
+            <td><strong>${user.name}</strong></td>
+            <td>${user.email}</td>
+            <td><span class="status-lbl completed" style="background:rgba(0, 240, 255, 0.1); color:var(--accent-blue); border:1px solid rgba(0, 240, 255, 0.2);">${user.role}</span></td>
+            <td><strong>${user.starPoints || 0}</strong></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        const badge = document.getElementById('sessions-badge');
+        if (count > 0) {
+          badge.innerText = count;
+          badge.style.display = 'inline-block';
+        } else {
+          badge.style.display = 'none';
+        }
+
+        if (count === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No users registered yet.</td></tr>';
+        }
+      };
+
+      activeDb.ref('users').on('value', renderUsers);
+
+      // Bookings loader
+      syncBookingsView();
+    }
+
+    function resolveSOS(alertId) {
+      activeDb.ref('sos').child(alertId).update({ status: 'Resolved' });
+    }
+
+    function resetDatabaseData() {
+      if (confirm("🚨 WARNING: Are you sure you want to reset all system data? This will clear all registered users, bookings, emergency SOS logs, and local caches.")) {
+        if (typeof firebase !== 'undefined' && firebase.apps.length > 0) {
+          const db = firebase.database();
+          Promise.all([
+            db.ref('users').set(null),
+            db.ref('sos').set(null)
+          ]).then(() => {
+            console.log("Firebase cleared.");
+          }).catch(err => {
+            console.error(err);
+          });
+        }
+        localStorage.removeItem('owner_db_users');
+        localStorage.removeItem('owner_db_sos');
+        localStorage.removeItem('cg_active_bookings');
+        localStorage.removeItem('last_generated_permit');
+        localStorage.removeItem('cg_weather_alert');
+        localStorage.removeItem('cg_star_prizes');
+        localStorage.removeItem('cg_active_user_email');
+        alert("All system data has been reset successfully!");
+        window.location.reload();
+      }
+    }
+
+    function syncBookingsView() {
+      // Sync permit to bookings list first
+      const localPermit = localStorage.getItem('last_generated_permit');
+      if (localPermit) {
+        try {
+          const permit = JSON.parse(localPermit);
+          const activeBookings = JSON.parse(localStorage.getItem('cg_active_bookings') || '[]');
+          const exists = activeBookings.some(b => b.ref === permit.id);
+          if (!exists) {
+            const newBooking = {
+              ref: permit.id,
+              name: permit.destination,
+              date: new Date().toISOString().split('T')[0],
+              guests: `Score: ${permit.score}/100`,
+              fare: 'Free / Permit',
+              custName: permit.name,
+              custPhone: `Age: ${permit.age} | ID: ${permit.govId}`,
+              type: 'Trekking Pass',
+              status: permit.status
+            };
+            activeBookings.push(newBooking);
+            localStorage.setItem('cg_active_bookings', JSON.stringify(activeBookings));
+          }
+        } catch(e) {}
+      }
+
+      const tbody = document.getElementById('bookings-tbody');
+      tbody.innerHTML = '';
+      
+      const bookingsList = JSON.parse(localStorage.getItem('cg_active_bookings') || '[]');
+      
+      const badge = document.getElementById('bookings-badge');
+      if (bookingsList.length > 0) {
+        badge.innerText = bookingsList.length;
+        badge.style.display = 'inline-block';
+      } else {
+        badge.style.display = 'none';
+      }
+
+      bookingsList.forEach((booking, idx) => {
+        const tr = document.createElement('tr');
+        const isCancelled = booking.status === 'Cancelled';
+        const isApproved = !isCancelled;
+        
+        const actionBtn = `
+          <div class="toggle-group" style="display:inline-flex; gap:4px; background:rgba(255,255,255,0.03); padding:3px; border-radius:8px; border:1px solid var(--border-glass);">
+            <button onclick="approveBooking(${idx})" class="toggle-btn" style="background:${isApproved ? '#10b981' : 'transparent'}; border:none; color:${isApproved ? 'white' : 'var(--text-secondary)'}; padding:6px 12px; font-size:0.8rem; font-weight:bold; border-radius:6px; cursor:pointer; transition:all 0.2s; ${isApproved ? 'box-shadow: 0 2px 8px rgba(16,185,129,0.3);' : ''}">Approve</button>
+            <button onclick="cancelBooking(${idx})" class="toggle-btn" style="background:${isCancelled ? '#ef4444' : 'transparent'}; border:none; color:${isCancelled ? 'white' : 'var(--text-secondary)'}; padding:6px 12px; font-size:0.8rem; font-weight:bold; border-radius:6px; cursor:pointer; transition:all 0.2s; ${isCancelled ? 'box-shadow: 0 2px 8px rgba(239,68,68,0.3);' : ''}">Cancel</button>
+          </div>
+        `;
+
+        tr.innerHTML = `
+          <td><code>${booking.ref}</code></td>
+          <td><strong>${booking.custName || 'Tourist'}</strong><br><span style="color:var(--text-secondary); font-size:0.8rem;">${booking.custPhone || 'N/A'}</span></td>
+          <td><strong>${booking.name}</strong><br><span style="color:var(--text-secondary); font-size:0.8rem;">Date: ${booking.date} | ${booking.guests}</span></td>
+          <td><span class="status-lbl completed" style="background:rgba(255, 153, 51, 0.1); color:#ff9933; border:1px solid rgba(255, 153, 51, 0.2);">${booking.type}</span></td>
+          <td><strong>${booking.fare || '₹1,500'}</strong></td>
+          <td>
+            <span class="status-lbl ${isCancelled ? 'pending' : 'completed'}" style="${isApproved ? 'background:rgba(16,185,129,0.15); color:#34d399; border:1px solid rgba(16,185,129,0.3);' : 'background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.3);'}">
+              ${booking.status || 'Confirmed'}
+            </span>
+          </td>
+          <td>${actionBtn}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (bookingsList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No booking requests submitted.</td></tr>';
+      }
+    }
+
+    function approveBooking(idx) {
+      const bookingsList = JSON.parse(localStorage.getItem('cg_active_bookings') || '[]');
+      if (bookingsList[idx]) {
+        bookingsList[idx].status = 'Approved';
+
+        // Sync to last_generated_permit if it matches
+        const ref = bookingsList[idx].ref;
+        if (ref && ref.startsWith('TRK-')) {
+          const localPermit = localStorage.getItem('last_generated_permit');
+          if (localPermit) {
+            try {
+              const permit = JSON.parse(localPermit);
+              if (permit.id === ref) {
+                permit.status = 'APPROVED';
+                localStorage.setItem('last_generated_permit', JSON.stringify(permit));
+              }
+            } catch(e) {}
+          }
+        }
+
+        localStorage.setItem('cg_active_bookings', JSON.stringify(bookingsList));
+        window.dispatchEvent(new Event('localDbUpdate'));
+        syncBookingsView();
+      }
+    }
+
+    function cancelBooking(idx) {
+      const bookingsList = JSON.parse(localStorage.getItem('cg_active_bookings') || '[]');
+      if (bookingsList[idx]) {
+        bookingsList[idx].status = 'Cancelled';
+
+        // Sync to last_generated_permit if it matches
+        const ref = bookingsList[idx].ref;
+        if (ref && ref.startsWith('TRK-')) {
+          const localPermit = localStorage.getItem('last_generated_permit');
+          if (localPermit) {
+            try {
+              const permit = JSON.parse(localPermit);
+              if (permit.id === ref) {
+                permit.status = 'Cancelled';
+                localStorage.setItem('last_generated_permit', JSON.stringify(permit));
+              }
+            } catch(e) {}
+          }
+        }
+
+        localStorage.setItem('cg_active_bookings', JSON.stringify(bookingsList));
+        window.dispatchEvent(new Event('localDbUpdate'));
+        syncBookingsView();
+      }
+    }
+
+
+  </script>
+</body>
+</html>

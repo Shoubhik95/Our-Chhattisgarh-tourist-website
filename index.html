@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Our India - Tourist Guider</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Custom styles for home page components */
+    .news-ticker-container {
+      background: rgba(255, 153, 51, 0.05);
+      border: 1px solid var(--border-glass);
+      padding: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      white-space: nowrap;
+      margin-bottom: 30px;
+    }
+    
+    .news-ticker-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: scroll-left 25s linear infinite;
+      color: #ffd6ad;
+      font-size: 0.95rem;
+    }
+
+    @keyframes scroll-left {
+      from { transform: translateX(0%); }
+      to { transform: translateX(-100%); }
+    }
+
+    .search-box-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      padding: 12px 24px;
+      border-radius: 50px;
+      display: inline-flex;
+      align-items: center;
+      gap: 15px;
+      margin: 20px auto 40px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .search-box-wrapper input {
+      background: none;
+      border: none;
+      outline: none;
+      color: white;
+      font-size: 1rem;
+      width: 350px;
+    }
+
+    .search-box-wrapper button {
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: var(--transition-smooth);
+    }
+
+    .search-box-wrapper button:hover {
+      box-shadow: 0 0 12px rgba(255,123,0,0.5);
+    }
+
+    /* Steps Timeline CSS */
+    .steps-timeline-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 25px;
+      margin: 40px 0 80px;
+      position: relative;
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 30px 24px;
+      position: relative;
+      transition: var(--transition-smooth);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .step-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.1) 0%, transparent 100%);
+      opacity: 0;
+      transition: var(--transition-smooth);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .step-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--accent-blue);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .step-card:hover::before {
+      opacity: 1;
+    }
+
+    .step-number {
+      font-family: var(--font-display);
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, var(--accent-blue) 0%, #ff9933 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0.8;
+      z-index: 1;
+    }
+
+    .step-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+      z-index: 1;
+    }
+
+    .step-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 20px;
+      z-index: 1;
+      flex-grow: 1;
+    }
+
+    .step-link {
+      font-weight: 600;
+      color: var(--accent-blue);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      z-index: 1;
+      transition: var(--transition-smooth);
+    }
+
+    .step-link:hover {
+      color: #ff9933;
+      transform: translateX(4px);
+    }
+
+    /* About Us Section Styles */
+    .profile-card {
+      display: flex;
+      gap: 40px;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 24px;
+      padding: 40px;
+      margin: 60px 0 40px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .profile-img {
+      width: 200px;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 4px solid rgba(0, 240, 255, 0.4);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .profile-info {
+      flex-grow: 1;
+    }
+
+    .social-btn-group {
+      display: flex;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .social-btn {
+      padding: 10px 20px;
+      font-weight: bold;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      color: white;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: var(--transition-smooth);
+    }
+
+    .linkedin-btn {
+      background-color: #0077B5;
+    }
+
+    .linkedin-btn:hover {
+      box-shadow: 0 0 15px rgba(0, 119, 181, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .github-btn {
+      background-color: #24292e;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .github-btn:hover {
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .skill-tag {
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      color: var(--accent-blue);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-block;
+      margin: 5px;
+    }
+
+    @media (max-width: 768px) {
+      .profile-card {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 992px) {
+      .hero-split-container {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+  <!-- Firebase Compat SDK CDNs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth-helper.js"></script>
+</head>
+
+<body>
+
+  <header class="main-header">
+    <h1 class="brand-title">EXPLORE CHHATTISGARH</h1>
+    <p class="brand-subtitle">The Untouched Heart of Incredible India</p>
+    
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="html/guid.html">Guide & Map</a>
+      <a href="html/booking.html">Bookings</a>
+      <a href="html/fitness.html">Fitness Pass</a>
+      <a href="html/swachh.html">Swachh Bharat</a>
+    </nav>
+  </header>
+
+  <div class="content-wrapper">
+
+    <!-- News Ticker -->
+    <div class="news-ticker-container">
+      <div id="news-text" class="news-ticker-text">
+        📢 Latest Chhattisgarh Tourism Updates: State Government promotes ecotourism and homestays. 
+        <a href="https://en.wikipedia.org/wiki/Tourism_in_Chhattisgarh" target="_blank" style="color:var(--accent-blue); margin-left: 10px; font-weight:bold;">Explore CG Tourism Wiki &rarr;</a>
+      </div>
+    </div>
+
+    <!-- SOS Resolution Notifications Container -->
+    <div id="tourist-sos-notifications" style="max-width: 1200px; margin: 0 auto 20px;"></div>
+
+    <!-- Split Hero Section -->
+    <div class="hero-split-container" style="display: grid; grid-template-columns: 380px 1fr; gap: 30px; margin-bottom: 40px; align-items: start;">
+      
+      <!-- Left Column: Member Portal Integration -->
+      <div id="home-portal-card" class="card-item" style="margin-bottom: 0; min-height: 450px; display: flex; flex-direction: column; justify-content: center; backdrop-filter: blur(16px); background: rgba(8, 13, 26, 0.8); border: 1px solid var(--border-glass); padding: 25px; border-radius: 20px;">
+        
+        <!-- Portal View 1: Auth (Login/Signup) -->
+        <div id="portal-login-view" style="display: block;">
+          <h3 style="margin-top:0; font-family:var(--font-display); color:white; margin-bottom:10px; border:none; padding:0; font-size:1.35rem;">Access Member Portal</h3>
+          <p id="home-portal-desc" style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:20px;">Sign in to track clearances, calculate travel budgets, and view passes.</p>
+          
+          <div style="display:flex; gap:6px; margin-bottom:15px; background:rgba(0,0,0,0.25); padding:4px; border-radius:8px;">
+            <button type="button" id="auth-tab-signin" class="portal-tab-btn active" style="flex:1; font-size:0.85rem; padding:8px 0; border-radius:6px; border:none; background:rgba(255,255,255,0.08); color:white; font-weight:bold; cursor:pointer;" onclick="setHomeAuthAction('signin')">Sign In</button>
+            <button type="button" id="auth-tab-signup" class="portal-tab-btn" style="flex:1; font-size:0.85rem; padding:8px 0; border-radius:6px; border:none; background:none; color:var(--text-secondary); cursor:pointer;" onclick="setHomeAuthAction('signup')">Register</button>
+          </div>
+
+          <form onsubmit="handleHomeAuthSubmit(event)" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="form-group" id="home-name-group" style="display:none; flex-direction:column; gap:4px; margin-bottom:0;">
+              <label style="font-size:0.75rem; font-weight:bold; text-transform:uppercase; color:var(--text-secondary);">Full Name</label>
+              <input type="text" id="home-auth-name" placeholder="E.g., Shoubhik B." style="background:rgba(15,23,42,0.6); border:1px solid var(--border-glass); padding:10px; border-radius:8px; color:white; outline:none;">
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <label style="font-size:0.75rem; font-weight:bold; text-transform:uppercase; color:var(--text-secondary);">Portal Role / Type</label>
+              <select id="home-auth-role" style="background:rgba(15,23,42,0.6); border:1px solid var(--border-glass); padding:10px; border-radius:8px; color:white; outline:none;" onchange="handleHomeRoleChange()">
+                <option value="tourist">Tourist Portal</option>
+                <option value="guide">Guide / Officer Portal</option>
+              </select>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <label style="font-size:0.75rem; font-weight:bold; text-transform:uppercase; color:var(--text-secondary);">Email Address</label>
+              <input type="email" id="home-auth-email" required placeholder="name@domain.com" style="background:rgba(15,23,42,0.6); border:1px solid var(--border-glass); padding:10px; border-radius:8px; color:white; outline:none;">
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <label style="font-size:0.75rem; font-weight:bold; text-transform:uppercase; color:var(--text-secondary);">Password</label>
+              <input type="password" id="home-auth-password" required placeholder="••••••••" style="background:rgba(15,23,42,0.6); border:1px solid var(--border-glass); padding:10px; border-radius:8px; color:white; outline:none;">
+            </div>
+            <div id="home-auth-error" style="color:#f87171; font-size:0.8rem; display:none; font-weight:bold; margin-top:2px;">Error goes here.</div>
+            <button type="submit" id="btn-home-auth-submit" class="btn-primary" style="padding:10px; width:100%; border-radius:8px; margin-top:8px;">Sign In & Enter</button>
+          </form>
+        </div>
+
+        <!-- Portal View 2: Tourist Dashboard -->
+        <div id="portal-dashboard-view" style="display: none; width: 100%;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-glass); padding-bottom:10px; margin-bottom:15px;">
+            <div>
+              <h4 id="home-welcome-title" style="margin:0; font-family:var(--font-display); color:white; font-size:1.05rem;">Welcome!</h4>
+              <span id="home-welcome-sub" style="font-size:0.75rem; color:var(--text-secondary);">Tourist ID: TRK-983201</span>
+            </div>
+            <button onclick="logoutHomePortal()" class="btn-primary" style="background:#ef4444; box-shadow:none; padding:6px 12px; font-size:0.75rem; border-radius:6px;">Logout</button>
+          </div>
+
+          <!-- Small reward card -->
+          <div style="background:rgba(251,191,36,0.1); border:1px solid rgba(251,191,36,0.25); border-radius:12px; padding:10px 15px; display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <span style="font-size:0.8rem; color:#fbbf24; font-weight:bold;">🏆 Reward Stars:</span>
+            <span id="home-star-points" style="font-weight:bold; font-size:1.1rem; color:#fcd34d;">0 Pts</span>
+          </div>
+
+          <!-- Micro Navigation Tabs inside Card -->
+          <div style="display:flex; gap:6px; margin-bottom:12px;">
+            <button class="portal-tab-btn active" id="home-btn-overview" onclick="switchHomeTab('overview')" style="flex:1; font-size:0.75rem; padding:6px 0; border-radius:6px; border:none; background:rgba(255,255,255,0.05); color:white; cursor:pointer;">Overview</button>
+            <button class="portal-tab-btn" id="home-btn-passes" onclick="switchHomeTab('passes')" style="flex:1; font-size:0.75rem; padding:6px 0; border-radius:6px; border:none; background:none; color:var(--text-secondary); cursor:pointer;">Passes</button>
+            <button class="portal-tab-btn" id="home-btn-bookings" onclick="switchHomeTab('bookings')" style="flex:1; font-size:0.75rem; padding:6px 0; border-radius:6px; border:none; background:none; color:var(--text-secondary); cursor:pointer;">Stays</button>
+          </div>
+
+          <!-- Tab: Overview -->
+          <div id="home-tab-overview" class="home-tab-section" style="font-size:0.85rem; line-height:1.5; color:var(--text-secondary);">
+            <p>Explore hidden trails in Chhattisgarh and earn prize points! Your active fitness clearance is synced.</p>
+            <div style="display:flex; justify-content:space-between; margin-top:10px; border-top:1px dashed var(--border-glass); padding-top:8px;">
+              <span>Clearance Status:</span>
+              <strong style="color:#34d399;" id="home-clearance-status">APPROVED</strong>
+            </div>
+          </div>
+
+          <!-- Tab: Passes -->
+          <div id="home-tab-passes" class="home-tab-section" style="display:none; font-size:0.8rem;">
+            <div id="home-passes-list" style="max-height: 120px; overflow-y: auto;">
+              <!-- Passes will populate here -->
+            </div>
+          </div>
+
+          <!-- Tab: Bookings -->
+          <div id="home-tab-bookings" class="home-tab-section" style="display:none; font-size:0.8rem;">
+            <div id="home-bookings-list" style="max-height: 120px; overflow-y: auto; display:flex; flex-direction:column; gap:6px;">
+              <!-- Bookings list -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Portal View 3: Guide Dashboard -->
+        <div id="portal-guide-view" style="display: none; width: 100%;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-glass); padding-bottom:10px; margin-bottom:15px;">
+            <div>
+              <h4 style="margin:0; font-family:var(--font-display); color:white; font-size:1.05rem;">Guide Desk</h4>
+              <span style="font-size:0.75rem; color:var(--text-secondary);">District Officer</span>
+            </div>
+            <button onclick="logoutHomePortal()" class="btn-primary" style="background:#ef4444; box-shadow:none; padding:6px 12px; font-size:0.75rem; border-radius:6px;">Logout</button>
+          </div>
+
+          <!-- Micro Navigation Tabs inside Guide Card -->
+          <div style="display:flex; gap:6px; margin-bottom:12px;">
+            <button class="portal-tab-btn active" id="home-guide-btn-logs" onclick="switchHomeGuideTab('logs')" style="flex:1; font-size:0.75rem; padding:6px 0; border-radius:6px; border:none; background:rgba(255,255,255,0.05); color:white; cursor:pointer;">Trekker Logs</button>
+            <button class="portal-tab-btn" id="home-guide-btn-alerts" onclick="switchHomeGuideTab('alerts')" style="flex:1; font-size:0.75rem; padding:6px 0; border-radius:6px; border:none; background:none; color:var(--text-secondary); cursor:pointer;">Weather Alerts</button>
+          </div>
+
+          <!-- Tab: Trekker Logs -->
+          <div id="home-guide-tab-logs" class="home-guide-tab-section" style="font-size:0.8rem; line-height:1.5; display: block; margin-bottom:15px;">
+            <div id="home-guide-logs-list" style="max-height: 180px; overflow-y: auto; display:flex; flex-direction:column; gap:8px;">
+              <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-glass); border-radius:8px; padding:8px 12px;">
+                <div style="display:flex; justify-content:space-between; font-weight:bold; color:white;">
+                  <span>Shoubhik B.</span>
+                  <span id="home-clear-status-98" style="font-size:0.7rem; padding:2px 6px; border-radius:4px; background:rgba(52,211,153,0.15); color:#34d399; border:1px solid rgba(52,211,153,0.3)">APPROVED</span>
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px; display:flex; justify-content:space-between; align-items:center;">
+                  <span>Kedarnath Trek | SPO2 98%</span>
+                  <button class="btn-primary" style="padding:2px 8px; font-size:0.7rem; box-shadow:none; border-radius:4px;" onclick="toggleHomeTrekkerClearance('98')">Revoke</button>
+                </div>
+              </div>
+              <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-glass); border-radius:8px; padding:8px 12px;">
+                <div style="display:flex; justify-content:space-between; font-weight:bold; color:white;">
+                  <span>Harpreet Singh</span>
+                  <span id="home-clear-status-65" style="font-size:0.7rem; padding:2px 6px; border-radius:4px; background:rgba(251,191,36,0.15); color:#fbbf24; border:1px solid rgba(251,191,36,0.3)">CAUTION</span>
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px; display:flex; justify-content:space-between; align-items:center;">
+                  <span>Everest Base Camp | SPO2 91%</span>
+                  <button class="btn-primary" style="padding:2px 8px; font-size:0.7rem; box-shadow:none; border-radius:4px; background:#10b981;" onclick="approveHomeTrekker('65')">Approve</button>
+                </div>
+              </div>
+              <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-glass); border-radius:8px; padding:8px 12px;">
+                <div style="display:flex; justify-content:space-between; font-weight:bold; color:white;">
+                  <span>Rajesh Kumar</span>
+                  <span id="home-clear-status-45" style="font-size:0.7rem; padding:2px 6px; border-radius:4px; background:rgba(248,113,113,0.15); color:#f87171; border:1px solid rgba(248,113,113,0.3)">DENIED</span>
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px; display:flex; justify-content:space-between; align-items:center;">
+                  <span>Amarnath Cave | SPO2 84%</span>
+                  <button class="btn-primary" style="padding:2px 8px; font-size:0.7rem; box-shadow:none; border-radius:4px;" disabled>Pending</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: Weather Alerts -->
+          <div id="home-guide-tab-alerts" class="home-guide-tab-section" style="display:none; font-size:0.8rem; line-height:1.5; margin-bottom:15px;">
+            <form onsubmit="dispatchHomeAlert(event)" style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:0.75rem; font-weight:bold; color:var(--text-secondary);">Alert Level</label>
+                <select id="home-alert-selection" style="background:rgba(15,23,42,0.6); border:1px solid var(--border-glass); padding:6px; border-radius:6px; color:white; outline:none; font-size:0.8rem;">
+                  <option value="rain">🚨 Monsoon Heavy Rain / Landslide (Mainpat)</option>
+                  <option value="wind">⚠️ Wildfire Advisory (Kanger Forest)</option>
+                  <option value="normal">📢 Normal Advisory: Ecotourism open</option>
+                </select>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:0.75rem; font-weight:bold; color:var(--text-secondary);">Message</label>
+                <input type="text" id="home-alert-custom-text" required value="Monsoon heavy rains forecast in Ambikapur block. Avoid deep canyon trails." style="background:rgba(15,23,42,0.6); border:1px solid var(--border-glass); padding:8px; border-radius:6px; color:white; outline:none; font-size:0.8rem;">
+              </div>
+              <button type="submit" class="btn-primary" style="padding:8px; width:100%; border-radius:6px; background:#ef4444; font-size:0.8rem; margin-top:4px;">Dispatch Live Alert</button>
+            </form>
+            <div id="home-alert-success-text" style="color:#34d399; font-weight:bold; text-align:center; margin-top:8px; display:none; font-size:0.75rem;">
+              📢 Broadcast Dispatched Successfully!
+            </div>
+          </div>
+
+          <a href="html/swachh.html" class="btn-primary" style="display:block; text-align:center; padding:10px; font-size:0.85rem; text-decoration:none; border-radius:8px; margin-top:10px; background:rgba(255,255,255,0.05); border:1px solid var(--border-glass); box-shadow:none;">Open Grievance Desk &rarr;</a>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Hero Banner -->
+      <div class="hero-banner" style="margin-bottom: 0;">
+        <img src="images/chhattisgarh_gradient.png" alt="Chhattisgarh Tourism Banner">
+        <div class="hero-overlay">
+          <span class="hero-badge">Welcome to Chhattisgarh</span>
+          <h2 class="hero-title">Discover the land of dense green forests</h2>
+          <p class="hero-desc">Explore the majestic waterfalls, ancient stone temples, deep limestone caverns, and vibrant tribal culture of Chhattisgarh—India's best-kept travel secret.</p>
+          
+          <!-- Search Bar in Hero -->
+          <div style="margin-top:20px;">
+            <form action="https://www.google.com/search" method="GET" target="_blank" class="search-box-wrapper">
+              <span>🔍</span>
+              <input type="text" name="q" placeholder="Search Chitrakote, Mainpat, Kutumsar caves, Bhoramdev temples...">
+              <button type="submit">Search</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Introduction Grid -->
+    <div class="grid-container">
+      <div class="card-item">
+        <h3 class="card-title">Welcome to Tourism Chhattisgarh</h3>
+        <p style="color:var(--text-secondary); font-size:0.95rem; line-height:1.6;">
+          Chhattisgarh is a rich mosaic of ecological diversity, tribal heritage, and ancient historical relics. This website is built specifically to make the beautiful destinations of Chhattisgarh known, providing guide references, maps, hotels, and trekking passes.
+        </p>
+      </div>
+      <div class="card-item">
+        <h3 class="card-title">Discover Offbeat Gems</h3>
+        <p style="color:var(--text-secondary); font-size:0.95rem; line-height:1.6;">
+          From the thundering Chitrakote Waterfalls and the misty peaks of Mainpat, to the subterranean limestone chambers of Kutumsar, track routes and view tourist guides to experience the raw beauty of Chhattisgarh.
+        </p>
+      </div>
+    </div>
+
+    <!-- Key Tourist Circuits of Chhattisgarh -->
+    <h2 style="font-family:var(--font-display); font-size:2rem; margin:60px 0 30px; text-align:center; position:relative; letter-spacing:1px;">
+      🗺️ Key Tourism Circuits of Chhattisgarh
+    </h2>
+    <div class="grid-container">
+      <div class="card-item">
+        <h3 class="card-title">🌿 Bastar Tribal & Nature Circuit</h3>
+        <p style="color:var(--text-secondary); font-size:0.95rem; line-height:1.6; margin-bottom: 10px;">
+          Focuses on pure eco-tourism and nature reserves. Home to Indravati River gorges, Chitrakote Falls (the Niagara of India), Tirathgarh, Kanger Valley National Park, and the subterranean Kutumsar Caves. Perfect for nature walks and deep forest trekking.
+        </p>
+        <span style="font-weight:bold; color:var(--accent-blue);">Includes: Jagdalpur, Bastar, Kanger Valley</span>
+      </div>
+      <div class="card-item">
+        <h3 class="card-title">🕌 Heritage & Temple Circuit</h3>
+        <p style="color:var(--text-secondary); font-size:0.95rem; line-height:1.6; margin-bottom: 10px;">
+          Explores the ancient brick temple architecture and archaeological legacy. Includes Sirpur Buddhist excavations, 7th-century brick Laxman temple, Bhoramdev Temple (often called the 'Khajuraho of Chhattisgarh'), and the historic Ratanpur Fort.
+        </p>
+        <span style="font-weight:bold; color:var(--accent-blue);">Includes: Sirpur, Bhoramdev, Ratanpur</span>
+      </div>
+      <div class="card-item">
+        <h3 class="card-title">🏔️ Hill Stations & Culture</h3>
+        <p style="color:var(--text-secondary); font-size:0.95rem; line-height:1.6; margin-bottom: 10px;">
+          Escape into high-altitude plateaus and Buddhist communities. Visit Mainpat (Shimla of CG) for its monasteries, bouncy swamp fields, and local waterfalls, and shop for authentic Bastar bell metal (Dhokra) or iron crafts.
+        </p>
+        <span style="font-weight:bold; color:var(--accent-blue);">Includes: Mainpat, Surguja, Kondagaon</span>
+      </div>
+    </div>
+
+    <!-- How to Reach Section -->
+    <h2 style="font-family:var(--font-display); font-size:2rem; margin:60px 0 30px; text-align:center; position:relative; letter-spacing:1px;">
+      ✈️ Travel Guide: How to Reach Chhattisgarh
+    </h2>
+    <div class="grid-container" style="margin-bottom: 60px;">
+      <div class="card-item" style="padding: 20px;">
+        <h4 style="color:var(--accent-blue); margin-bottom: 10px; font-size: 1.15rem;">🛫 By Air (Flights)</h4>
+        <p style="color:var(--text-secondary); font-size: 0.9rem;">
+          <strong>Swami Vivekananda Airport, Raipur (RPR)</strong> is the primary international airport, offering frequent daily flights to Delhi, Mumbai, Kolkata, Bengaluru, and Hyderabad.
+        </p>
+      </div>
+      <div class="card-item" style="padding: 20px;">
+        <h4 style="color:var(--accent-blue); margin-bottom: 10px; font-size: 1.15rem;">🚊 By Rail (Trains)</h4>
+        <p style="color:var(--text-secondary); font-size: 0.9rem;">
+          <strong>Raipur Junction (R)</strong> and <strong>Bilaspur Junction (BSP)</strong> are major SECR railway hubs located directly on the main Howrah-Mumbai railway line, accommodating superfast express lines.
+        </p>
+      </div>
+      <div class="card-item" style="padding: 20px;">
+        <h4 style="color:var(--accent-blue); margin-bottom: 10px; font-size: 1.15rem;">🚗 By Road (Highways)</h4>
+        <p style="color:var(--text-secondary); font-size: 0.9rem;">
+          Well-connected highway grids link the state: National Highway 53 (East-West axis) and National Highway 30 (North-South axis) link to Odisha, MP, Maharashtra, and AP.
+        </p>
+      </div>
+    </div>
+
+    <!-- 💡 How Our Website Works (Step-by-Step Guide) -->
+    <h2 style="font-family:var(--font-display); font-size:2.2rem; margin:80px 0 20px; text-align:center; position:relative; letter-spacing:1px;">
+      💡 How Our Platform Works
+    </h2>
+    <p style="text-align:center; color:var(--text-secondary); max-width:600px; margin:0 auto 40px; font-size:1.05rem;">
+      Follow these simple steps to plan, verify, and secure your eco-friendly journey across Chhattisgarh's untouched landscapes.
+    </p>
+
+    <div class="steps-timeline-container">
+      <!-- Step 01 -->
+      <div class="step-card">
+        <div class="step-number">01</div>
+        <h3 class="step-title">🗺️ Choose Sights & Trails</h3>
+        <p class="step-desc">
+          Browse unexplored spots using our GPS map launcher. Select hidden routes like Kutumsar caves, Bhoramdev, or Chitrakote to instantly view details and track walking routes.
+        </p>
+        <a href="html/guid.html" class="step-link">Explore Hidden Trails &rarr;</a>
+      </div>
+
+      <!-- Step 02 -->
+      <div class="step-card">
+        <div class="step-number">02</div>
+        <h3 class="step-title">🥾 Verify Fitness Vitals</h3>
+        <p class="step-desc">
+          Enter blood pressure, SPO2, heart rate, and upload health logs. Our validation algorithm calculates fitness clearance scores and generates a digital barcode trekking permit.
+        </p>
+        <a href="html/fitness.html" class="step-link">Get Fitness Pass &rarr;</a>
+      </div>
+
+      <!-- Step 03 -->
+      <div class="step-card">
+        <div class="step-number">03</div>
+        <h3 class="step-title">🎟️ Book Tickets & Hotels</h3>
+        <p class="step-desc">
+          Easily book flights, train tickets, luxury sleeper buses, private cabs, and close proximity hotels under ₹1,500/night directly through our verified travel engine.
+        </p>
+        <a href="html/booking.html" class="step-link">Book Tickets & Hotels &rarr;</a>
+      </div>
+
+      <!-- Step 04 -->
+      <div class="step-card">
+        <div class="step-number">04</div>
+        <h3 class="step-title">🔐 Manage Member Portal</h3>
+        <p class="step-desc">
+          Log in to check carbon savings, view active bookings, and receive synchronized weather/safety warnings dispatched directly by local travel officers.
+        </p>
+        <a href="#home-portal-card" class="step-link">Enter Portal Dashboard &rarr;</a>
+      </div>
+    </div>
+
+    <!-- 🎥 Explore Bharat: Amazing Historical Facts & Cultural Wonders -->
+    <h2 style="font-family:var(--font-display); font-size:2.2rem; margin:80px 0 20px; text-align:center; position:relative; letter-spacing:1px;">
+      🎥 Explore Bharat: Historical Facts & Cultural Wonders
+    </h2>
+    <p style="text-align:center; color:var(--text-secondary); max-width:600px; margin:0 auto 40px; font-size:1.05rem;">
+      Delve into the ancient heritage, mathematical inventions, and architectural genius that define the Soul of India.
+    </p>
+
+    <div style="margin-bottom: 60px;">
+      <!-- Fact Strip 1: Taj Mahal -->
+      <div class="fact-strip">
+        <img src="images/pexels-sudipta-1603650.jpg" alt="Taj Mahal" class="fact-strip-img">
+        <div class="fact-strip-body">
+          <h3 class="fact-title">The Taj Mahal</h3>
+          <p class="fact-text">
+            The Taj Mahal, a symbol of eternal love, is one of the Seven Wonders of the Modern World. 
+            It was built in white marble by Mughal Emperor Shah Jahan in memory of his favorite wife Mumtaz Mahal. 
+            Its architectural symmetry is considered a pinnacle of historic craftsmanship.
+          </p>
+        </div>
+      </div>
+
+      <!-- Fact Strip 2: Culture -->
+      <div class="fact-strip alt">
+        <img src="images/pexels-photo-1117808.jpeg" alt="Indian Culture" class="fact-strip-img">
+        <div class="fact-strip-body">
+          <h3 class="fact-title">Rich Cultural Mosaic</h3>
+          <p class="fact-text">
+            India is home to numerous local cultures, classical art academies, distinct dialects, and major world religions. 
+            The country celebrates hundreds of vibrant festivals throughout the year, showcasing deep roots in community, unity, and traditional folklore.
+          </p>
+        </div>
+      </div>
+
+      <!-- Fact Strip 3: Zero -->
+      <div class="fact-strip">
+        <img src="images/images.jpg" alt="Mathematics & Zero" class="fact-strip-img">
+        <div class="fact-strip-body">
+          <h3 class="fact-title">Zero & Advanced Mathematics</h3>
+          <p class="fact-text">
+            The mathematical concept of zero was invented in India by Aryabhata. Ancient Indian mathematicians contributed 
+            substantially to algebra, trigonometry, and calculus long before modern European discoveries.
+          </p>
+        </div>
+      </div>
+
+      <!-- Fact Strip 4: Kumbh Mela -->
+      <div class="fact-strip alt">
+        <img src="images/images copy.jpg" alt="Kumbh Mela" class="fact-strip-img">
+        <div class="fact-strip-body">
+          <h3 class="fact-title">The Massive Kumbh Mela</h3>
+          <p class="fact-text">
+            This sacred spiritual pilgrimage is so massive that the crowd is visible from outer space! 
+            Hosting over 100 million pilgrims, it is recognized globally as the largest peaceful gathering of humanity on Earth.
+          </p>
+        </div>
+      </div>
+
+      <!-- Fact Strip 5: Bollywood -->
+      <div class="fact-strip">
+        <img src="images/images copy 2.jpg" alt="Bollywood Cinema" class="fact-strip-img">
+        <div class="fact-strip-body">
+          <h3 class="fact-title">Bollywood & Film Industry</h3>
+          <p class="fact-text">
+            India's film industry, based in Mumbai and other regional hubs, is the largest in the world in terms of the 
+            number of films produced annually, yielding massive numbers of musicals, dramas, and action releases.
+          </p>
+        </div>
+      </div>
+
+      <!-- Fact Strip 6: Tea -->
+      <div class="fact-strip alt">
+        <img src="images/images copy 3.jpg" alt="Indian Tea estates" class="fact-strip-img">
+        <div class="fact-strip-body">
+          <h3 class="fact-title">Indian Tea Heritage</h3>
+          <p class="fact-text">
+            India is the world's second-largest producer of high-grade tea. Famous regional varieties include Assam, 
+            Darjeeling, and Nilgiri teas. Sipping hot masala chai is an integral, daily social tradition across the country.
+          </p>
+        </div>
+      </div>
+
+      <!-- Fact Strip 7: Railways -->
+      <div class="fact-strip">
+        <img src="images/images copy 4.jpg" alt="Indian Railways Network" class="fact-strip-img">
+        <div class="fact-strip-body">
+          <h3 class="fact-title">The Grand Railway Network</h3>
+          <p class="fact-text">
+            India runs one of the largest single-operator railway networks in the world, transporting over 23 million 
+            commuters and cargo daily across the length and breadth of the country.
+          </p>
+        </div>
+      </div>
+
+      <!-- Fact Strip 8: Varanasi -->
+      <div class="fact-strip alt">
+        <img src="images/free-photo-of-sunset-view-of-varanasi-ghats-on-the-ganges.jpeg" alt="Varanasi Ghats" class="fact-strip-img">
+        <div class="fact-strip-body">
+          <h3 class="fact-title">Oldest Living City – Varanasi</h3>
+          <p class="fact-text">
+            Varanasi (also known as Kashi or Benares) is believed to be one of the oldest continuously inhabited cities 
+            in human history. Settled on the banks of River Ganga, it remains India's ultimate spiritual capital.
+          </p>
+        </div>
+      </div>
+
+      <!-- Fact Strip 9: Magnetic Hill -->
+      <div class="fact-strip">
+        <img src="images/images copy 5.jpg" alt="Magnetic Hill Ladakh" class="fact-strip-img">
+        <div class="fact-strip-body">
+          <h3 class="fact-title">Magnetic Hill of Ladakh</h3>
+          <p class="fact-text">
+            Located in the high altitude mountain passes of Ladakh, this mysterious spot appears to defy gravity. Cars 
+            placed in neutral gear seem to roll uphill, a famous natural optical illusion caused by the surrounding slopes.
+          </p>
+        </div>
+      </div>
+
+      <!-- Fact Strip 10: Stepwells -->
+      <div class="fact-strip alt">
+        <img src="images/images copy 6.jpg" alt="Ancient Stepwells" class="fact-strip-img">
+        <div class="fact-strip-body">
+          <h3 class="fact-title">Ancient Stepwells (Architectural Genius)</h3>
+          <p class="fact-text">
+            India's stepwells, such as Rani ki Vav in Gujarat, are ancient underground reservoirs. Intricately designed 
+            multi-story steps lead down to clean water tables, demonstrating historic irrigation and engineering genius.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="main-footer">
+    <p>&copy; 2025 Shoubhik Bhattacharya | Premium Indian Tourism Platform. All rights reserved.</p>
+  </footer>
+
+  <script src="js/theme-toggle.js"></script>
+  <script>
+    // Scroll Reveal Intersection Observer for Fact Strips
+    window.addEventListener('DOMContentLoaded', () => {
+      const factStrips = document.querySelectorAll('.fact-strip');
+      const observerOptions = {
+        threshold: 0.15,
+        rootMargin: '0px 0px -50px 0px'
+      };
+      
+      const observer = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      factStrips.forEach(strip => {
+        observer.observe(strip);
+      });
+    });
+
+    // Update the reward balance in UI
+    function updateStarPoints() {
+      const points = localStorage.getItem('cg_star_prizes') || '0';
+      const pointsEl = document.getElementById('star-points-val');
+      if (pointsEl) {
+        pointsEl.innerText = `${points} Points`;
+      }
+    }
+
+    // --- HOME INTEGRATED MEMBER PORTAL CONTROLLERS ---
+    let currentHomeAuthAction = 'signin';
+    function setHomeAuthAction(action) {
+      currentHomeAuthAction = action;
+      const nameGroup = document.getElementById('home-name-group');
+      const submitBtn = document.getElementById('btn-home-auth-submit');
+      const errorDiv = document.getElementById('home-auth-error');
+      if (errorDiv) errorDiv.style.display = 'none';
+
+      const signinBtn = document.getElementById('auth-tab-signin');
+      const signupBtn = document.getElementById('auth-tab-signup');
+
+      signinBtn.classList.remove('active');
+      signupBtn.style.background = 'none';
+      signinBtn.style.color = 'var(--text-secondary)';
+      signinBtn.style.fontWeight = 'normal';
+
+      signupBtn.classList.remove('active');
+      signupBtn.style.background = 'none';
+      signupBtn.style.color = 'var(--text-secondary)';
+      signupBtn.style.fontWeight = 'normal';
+
+      if (action === 'signin') {
+        signinBtn.classList.add('active');
+        signinBtn.style.background = 'rgba(255,255,255,0.08)';
+        signinBtn.style.color = 'white';
+        signinBtn.style.fontWeight = 'bold';
+        nameGroup.style.display = 'none';
+        submitBtn.innerText = 'Sign In & Enter';
+      } else {
+        signupBtn.classList.add('active');
+        signupBtn.style.background = 'rgba(255,255,255,0.08)';
+        signupBtn.style.color = 'white';
+        signupBtn.style.fontWeight = 'bold';
+        nameGroup.style.display = 'flex';
+        submitBtn.innerText = 'Register Account';
+      }
+    }
+
+    function handleHomeRoleChange() {
+      const role = document.getElementById('home-auth-role').value;
+      const desc = document.getElementById('home-portal-desc');
+      if (role === 'guide') {
+        desc.innerText = 'Sign in as Guide to manage clearances and dispatch live alerts.';
+      } else {
+        desc.innerText = 'Sign in to track clearances, calculate travel budgets, and view passes.';
+      }
+    }
+
+    function handleHomeAuthSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('home-auth-name').value;
+      const email = document.getElementById('home-auth-email').value;
+      const password = document.getElementById('home-auth-password').value;
+      const role = document.getElementById('home-auth-role').value;
+      const errorDiv = document.getElementById('home-auth-error');
+      if (errorDiv) errorDiv.style.display = 'none';
+
+      if (currentHomeAuthAction === 'signup') {
+        window.isRegistering = true;
+        AppAuth.signup(email, password, name || "Citizen Explorer", role)
+          .then(() => {
+            return firebase.auth().signOut().then(() => {
+              window.isRegistering = false;
+              alert("Registration successful. Please sign in to continue.");
+              setHomeAuthAction('signin');
+            });
+          })
+          .catch((err) => {
+            window.isRegistering = false;
+            if (errorDiv) {
+              errorDiv.innerText = err.message;
+              errorDiv.style.display = 'block';
+            }
+          });
+      } else {
+        window.isLoggingIn = role;
+        AppAuth.login(email, password)
+          .catch((err) => {
+            window.isLoggingIn = null;
+            if (errorDiv) {
+              errorDiv.innerText = err.message;
+              errorDiv.style.display = 'block';
+            }
+          });
+      }
+    }
+
+    function logoutHomePortal() {
+      AppAuth.logout();
+    }
+
+    function switchHomeTab(tab) {
+      document.querySelectorAll('.home-tab-section').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('#portal-dashboard-view .portal-tab-btn').forEach(el => {
+        el.classList.remove('active');
+        el.style.background = 'none';
+        el.style.color = 'var(--text-secondary)';
+      });
+      
+      document.getElementById(`home-tab-${tab}`).style.display = 'block';
+      const activeBtn = document.getElementById(`home-btn-${tab}`);
+      activeBtn.classList.add('active');
+      activeBtn.style.background = 'rgba(255, 255, 255, 0.05)';
+      activeBtn.style.color = 'white';
+    }
+
+    function switchHomeGuideTab(tab) {
+      document.querySelectorAll('.home-guide-tab-section').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('#portal-guide-view .portal-tab-btn').forEach(el => {
+        el.classList.remove('active');
+        el.style.background = 'none';
+        el.style.color = 'var(--text-secondary)';
+      });
+      
+      document.getElementById(`home-guide-tab-${tab}`).style.display = 'block';
+      const activeBtn = document.getElementById(`home-guide-btn-${tab}`);
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+        activeBtn.style.background = 'rgba(255, 255, 255, 0.05)';
+        activeBtn.style.color = 'white';
+      }
+    }
+
+    function toggleHomeTrekkerClearance(id) {
+      const statusSpan = document.getElementById(`home-clear-status-${id}`);
+      if (statusSpan) {
+        if (statusSpan.innerText === 'APPROVED') {
+          statusSpan.innerText = 'DENIED';
+          statusSpan.style.background = 'rgba(248,113,113,0.15)';
+          statusSpan.style.color = '#f87171';
+          statusSpan.style.borderColor = 'rgba(248,113,113,0.3)';
+          const btn = document.querySelector(`button[onclick="toggleHomeTrekkerClearance('${id}')"]`);
+          if (btn) btn.innerText = 'Approve';
+        } else {
+          statusSpan.innerText = 'APPROVED';
+          statusSpan.style.background = 'rgba(52,211,153,0.15)';
+          statusSpan.style.color = '#34d399';
+          statusSpan.style.borderColor = 'rgba(52,211,153,0.3)';
+          const btn = document.querySelector(`button[onclick="toggleHomeTrekkerClearance('${id}')"]`);
+          if (btn) btn.innerText = 'Revoke';
+        }
+      }
+    }
+
+    function approveHomeTrekker(id) {
+      const statusSpan = document.getElementById(`home-clear-status-${id}`);
+      if (statusSpan) {
+        statusSpan.innerText = 'APPROVED';
+        statusSpan.style.background = 'rgba(52,211,153,0.15)';
+        statusSpan.style.color = '#34d399';
+        statusSpan.style.borderColor = 'rgba(52,211,153,0.3)';
+        const btn = document.querySelector(`button[onclick="approveHomeTrekker('${id}')"]`);
+        if (btn) {
+          btn.innerText = 'Revoke';
+          btn.setAttribute('onclick', `toggleHomeTrekkerClearance('${id}')`);
+        }
+      }
+      localStorage.setItem('last_generated_permit_approved', 'true');
+    }
+
+    function dispatchHomeAlert(event) {
+      event.preventDefault();
+      const alertVal = document.getElementById('home-alert-selection').value;
+      const customText = document.getElementById('home-alert-custom-text').value;
+
+      let prefix = "📢 Live Broadcast Alert: ";
+      if (alertVal === 'rain') {
+        prefix = "🚨 Monsoon Landslide Alert: ";
+      } else if (alertVal === 'wind') {
+        prefix = "⚠️ Forest Dry Heatwave Warning: ";
+      }
+
+      const fullMessage = prefix + customText;
+      localStorage.setItem('cg_weather_alert', fullMessage);
+
+      const newsText = document.getElementById('news-text');
+      if (newsText) {
+        newsText.innerHTML = `${fullMessage} <a href="#home-portal-card" style="color:var(--accent-blue); margin-left:10px; font-weight:bold;">Open Member Portal &rarr;</a>`;
+      }
+
+      showWeatherAlertNotification(fullMessage);
+
+      const successText = document.getElementById('home-alert-success-text');
+      if (successText) {
+        successText.style.display = 'block';
+        setTimeout(() => {
+          successText.style.display = 'none';
+        }, 3000);
+      }
+    }
+
+    function syncHomePortalData() {
+      const starPoints = localStorage.getItem('cg_star_prizes') || '0';
+      const portalStarPoints = document.getElementById('home-star-points');
+      if (portalStarPoints) {
+        portalStarPoints.innerText = `${starPoints} Pts`;
+      }
+
+      // Sync active permit/passes
+      const passesListDiv = document.getElementById('home-passes-list');
+      if (passesListDiv) {
+        const localPermit = localStorage.getItem('last_generated_permit');
+        if (localPermit) {
+          try {
+            const permit = JSON.parse(localPermit);
+            let badgeStyle = 'background:rgba(52,211,153,0.15); color:#34d399;';
+            if (permit.status === 'Cancelled') {
+              badgeStyle = 'background:rgba(239,68,68,0.15); color:#f87171;';
+            } else if (permit.status === 'PENDING' || permit.status === 'Pending') {
+              badgeStyle = 'background:rgba(251,191,36,0.15); color:#fbbf24; border:1px solid rgba(251,191,36,0.3);';
+            }
+            passesListDiv.innerHTML = `
+              <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-glass); border-radius:8px; padding:8px 12px; margin-bottom:6px;">
+                <div style="display:flex; justify-content:space-between; font-weight:bold; color:white;">
+                  <span>${permit.destination}</span>
+                  <span style="font-size:0.75rem; padding:2px 6px; border-radius:4px; ${badgeStyle}">${permit.status}</span>
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px;">ID: <code>${permit.id}</code> | Code: <code>${permit.code}</code></div>
+              </div>
+            `;
+            
+            // Sync status to overview
+            const clearanceStatus = document.getElementById('home-clearance-status');
+            if (clearanceStatus) {
+              clearanceStatus.innerText = permit.status;
+              if (permit.status === 'Cancelled') {
+                clearanceStatus.style.color = '#f87171';
+              } else if (permit.status === 'PENDING' || permit.status === 'Pending') {
+                clearanceStatus.style.color = '#fbbf24';
+              } else {
+                clearanceStatus.style.color = '#34d399';
+              }
+            }
+          } catch(e) {
+            passesListDiv.innerHTML = '<div style="color:var(--text-muted); padding:10px; text-align:center;">No active passes found.</div>';
+          }
+        } else {
+          passesListDiv.innerHTML = '<div style="color:var(--text-muted); padding:10px; text-align:center;">No active passes found.</div>';
+        }
+      }
+
+      // Sync stays bookings
+      const bookingsListDiv = document.getElementById('home-bookings-list');
+      if (bookingsListDiv) {
+        const bookings = JSON.parse(localStorage.getItem('cg_active_bookings') || '[]');
+        if (bookings.length > 0) {
+          bookingsListDiv.innerHTML = bookings.map(b => `
+            <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-glass); border-radius:8px; padding:8px 12px; font-size:0.8rem;">
+              <div style="display:flex; justify-content:space-between; font-weight:bold; color:white; margin-bottom:4px;">
+                <span>${b.name}</span>
+                <span style="color:var(--accent-blue);">${b.fare}</span>
+              </div>
+              <div style="color:var(--text-secondary); display:flex; justify-content:space-between;">
+                <span>📅 ${b.date}</span>
+                <span>${b.status || 'Confirmed'}</span>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          bookingsListDiv.innerHTML = '<div style="color:var(--text-muted); padding:10px; text-align:center;">No hotel bookings found.</div>';
+        }
+      }
+    }
+
+    window.dismissHomeSOS = function(alertId) {
+      const btn = document.querySelector(`button[onclick="dismissHomeSOS('${alertId}')"]`);
+      if (btn) {
+        const card = btn.closest('.card-item');
+        if (card) {
+          card.style.transition = 'all 0.3s ease';
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(-10px)';
+          setTimeout(() => card.remove(), 300);
+        }
+      }
+      if (typeof firebase !== 'undefined' && firebase.apps.length > 0) {
+        firebase.database().ref('sos').child(alertId).update({ status: 'Acknowledged' });
+      } else {
+        const list = JSON.parse(localStorage.getItem('owner_db_sos') || '[]');
+        const idx = list.findIndex(item => (item.id === alertId || item.ref === alertId));
+        if (idx !== -1) {
+          list[idx].status = 'Acknowledged';
+          localStorage.setItem('owner_db_sos', JSON.stringify(list));
+          window.dispatchEvent(new Event('localDbUpdate'));
+        }
+      }
+    };
+
+    window.dismissWeatherAlertBanner = function() {
+      const banner = document.getElementById('weather-alert-banner');
+      if (banner) {
+        banner.style.transition = 'all 0.3s ease';
+        banner.style.opacity = '0';
+        banner.style.transform = 'translateY(-10px)';
+        setTimeout(() => {
+          banner.remove();
+          localStorage.removeItem('cg_weather_alert');
+          const newsText = document.getElementById('news-text');
+          if (newsText) {
+            newsText.innerHTML = `📢 Latest Chhattisgarh Tourism Updates: State Government promotes ecotourism and homestays. <a href="https://en.wikipedia.org/wiki/Tourism_in_Chhattisgarh" target="_blank" style="color:var(--accent-blue); margin-left: 10px; font-weight:bold;">Explore CG Tourism Wiki &rarr;</a>`;
+          }
+        }, 300);
+      }
+    };
+
+    function showWeatherAlertNotification(fullMessage) {
+      const container = document.getElementById('tourist-sos-notifications');
+      if (!container) return;
+      
+      const existing = document.getElementById('weather-alert-banner');
+      if (existing) existing.remove();
+      
+      const banner = document.createElement('div');
+      banner.id = 'weather-alert-banner';
+      banner.className = 'card-item';
+      banner.style.background = 'rgba(239, 68, 68, 0.1)';
+      banner.style.border = '1px solid rgba(239, 68, 68, 0.35)';
+      banner.style.borderRadius = '12px';
+      banner.style.padding = '15px';
+      banner.style.marginBottom = '15px';
+      banner.style.display = 'flex';
+      banner.style.justifyContent = 'space-between';
+      banner.style.alignItems = 'center';
+      banner.style.backdropFilter = 'blur(8px)';
+      banner.innerHTML = `
+        <div>
+          <strong style="color:#f87171; font-size:1.02rem; display:block; margin-bottom:4px;">🚨 Live Weather / Safety Warning Active</strong>
+          <p style="margin:0; font-size:0.9rem; color:var(--text-primary); font-weight:500;">${fullMessage}</p>
+        </div>
+        <button onclick="dismissWeatherAlertBanner()" style="background:rgba(255,255,255,0.08); border:none; color:white; padding:6px 12px; border-radius:6px; font-size:0.75rem; cursor:pointer; font-weight:bold; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">Dismiss</button>
+      `;
+      container.insertBefore(banner, container.firstChild);
+    }
+
+    window.addEventListener('load', () => {
+      const liveAlert = localStorage.getItem('cg_weather_alert');
+      if (liveAlert) {
+        document.getElementById('news-text').innerHTML = 
+          `${liveAlert} <a href="#home-portal-card" style="color:var(--accent-blue); margin-left:10px; font-weight:bold;">Open Member Portal &rarr;</a>`;
+        showWeatherAlertNotification(liveAlert);
+      }
+      updateStarPoints();
+
+      // Enforce integrated authentication state tracking
+      AppAuth.onAuthStateChanged((user, dbProfile) => {
+        if (window.isRegistering) return;
+
+        const loginView = document.getElementById('portal-login-view');
+        const dashView = document.getElementById('portal-dashboard-view');
+        const guideView = document.getElementById('portal-guide-view');
+
+        if (user && dbProfile) {
+          // Verify role matches selected option
+          if (window.isLoggingIn && window.isLoggingIn !== dbProfile.role) {
+            const errorDiv = document.getElementById('home-auth-error');
+            if (errorDiv) {
+              errorDiv.innerText = `Access Denied: Please select the correct Role/Type to log in.`;
+              errorDiv.style.display = 'block';
+            }
+            firebase.auth().signOut().then(() => {
+              window.isLoggingIn = null;
+              loginView.style.display = 'block';
+              dashView.style.display = 'none';
+              guideView.style.display = 'none';
+            });
+            return;
+          }
+          window.isLoggingIn = null;
+          localStorage.setItem('cg_active_user_email', dbProfile.email);
+          loginView.style.display = 'none';
+
+          if (dbProfile.role === 'tourist') {
+            dashView.style.display = 'block';
+            guideView.style.display = 'none';
+
+            // Set welcome name
+            document.getElementById('home-welcome-title').innerText = `Welcome, ${dbProfile.name}!`;
+            document.getElementById('home-welcome-sub').innerText = `Tourist: ${dbProfile.email}`;
+
+            // Sync user data
+            syncHomePortalData();
+            
+            // Check for resolved SOS alerts for this tourist
+            const handleHomeSOSAlerts = (snapshot) => {
+              const container = document.getElementById('tourist-sos-notifications');
+              if (!container) return;
+              container.innerHTML = '';
+              
+              snapshot.forEach(child => {
+                const sos = child.val();
+                const alertId = child.key;
+                if (sos.email === dbProfile.email && sos.status === 'Resolved') {
+                  const card = document.createElement('div');
+                  card.className = 'card-item';
+                  card.style.background = 'rgba(16, 185, 129, 0.1)';
+                  card.style.border = '1px solid rgba(16, 185, 129, 0.3)';
+                  card.style.borderRadius = '12px';
+                  card.style.padding = '15px';
+                  card.style.marginBottom = '15px';
+                  card.style.display = 'flex';
+                  card.style.justifyContent = 'space-between';
+                  card.style.alignItems = 'center';
+                  card.innerHTML = `
+                    <div>
+                      <strong style="color:#34d399; font-size:0.95rem;">🚨 SOS Alert Resolved</strong>
+                      <p style="margin:5px 0 0 0; font-size:0.85rem; color:var(--text-secondary);">
+                        Your emergency request at <strong>${sos.location}</strong> has been successfully resolved by the operations desk.
+                      </p>
+                    </div>
+                    <button onclick="dismissHomeSOS('${alertId}')" style="background:rgba(255,255,255,0.08); border:none; color:white; padding:6px 12px; border-radius:6px; font-size:0.75rem; cursor:pointer; font-weight:bold; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">Acknowledge</button>
+                  `;
+                  container.appendChild(card);
+                }
+              });
+            };
+
+            const mockDb = {
+              ref: function(path) {
+                return {
+                  on: function(event, callback) {
+                    const data = JSON.parse(localStorage.getItem('owner_db_' + path) || '[]');
+                    callback({
+                      forEach: cb => {
+                        data.forEach(item => cb({ key: item.id || item.ref, val: () => item }));
+                      }
+                    });
+                  }
+                };
+              }
+            };
+
+            if (typeof firebase !== 'undefined' && firebase.apps.length > 0) {
+              firebase.database().ref('sos').on('value', handleHomeSOSAlerts, (err) => {
+                mockDb.ref('sos').on('value', handleHomeSOSAlerts);
+              });
+            } else {
+              mockDb.ref('sos').on('value', handleHomeSOSAlerts);
+            }
+
+          } else if (dbProfile.role === 'guide') {
+            dashView.style.display = 'none';
+            guideView.style.display = 'block';
+          }
+        } else {
+          localStorage.removeItem('cg_active_user_email');
+          loginView.style.display = 'block';
+          dashView.style.display = 'none';
+          guideView.style.display = 'none';
+        }
+      });
+    });
+
+    function triggerHomeSOS() {
+      const currentPoints = parseInt(localStorage.getItem('cg_star_prizes') || '0');
+      const newPoints = currentPoints + 100;
+      localStorage.setItem('cg_star_prizes', newPoints);
+      updateStarPoints();
+
+      const alertMsg = document.getElementById('safety-alert-msg');
+      alertMsg.style.display = 'block';
+      alertMsg.style.background = 'rgba(239, 68, 68, 0.15)';
+      alertMsg.style.color = '#f87171';
+      alertMsg.style.border = '1px solid #ef4444';
+      alertMsg.innerHTML = '🚨 SOS Dispatched! Emergency coordinate shared with guides. <strong>+100 Points!</strong>';
+
+      setTimeout(() => {
+        alertMsg.style.display = 'none';
+      }, 5000);
+    }
+
+    function reportHomeAccident() {
+      const currentPoints = parseInt(localStorage.getItem('cg_star_prizes') || '0');
+      const newPoints = currentPoints + 50;
+      localStorage.setItem('cg_star_prizes', newPoints);
+      updateStarPoints();
+
+      const alertMsg = document.getElementById('safety-alert-msg');
+      alertMsg.style.display = 'block';
+      alertMsg.style.background = 'rgba(245, 158, 11, 0.15)';
+      alertMsg.style.color = '#fbbf24';
+      alertMsg.style.border = '1px solid #f59e0b';
+      alertMsg.innerHTML = '⚠️ Incident Logged! Patrolling vehicle notified. <strong>+50 Points!</strong>';
+
+      setTimeout(() => {
+        alertMsg.style.display = 'none';
+      }, 5000);
+    }
+  </script>
+</body>
+</html>
